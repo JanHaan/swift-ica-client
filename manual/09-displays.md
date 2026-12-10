@@ -19,7 +19,7 @@ Scaling applies when a session connects. If you change it while a session is ope
 
 ## Several screens
 
-Remote windows can be on any of your screens. ICA Viewer reports all your screens to the server when a session connects, so a window can be moved from one screen to another. If you plug in or remove a screen later, reconnect the session so the server learns about the new layout.
+Remote windows can be on any of your screens. ICA Viewer reports all your screens to the server when a session connects, so a window can be moved from one screen to another. If you plug in a screen or change a resolution later, ICA Viewer tells the server, and the session grows to fit, usually within a second; nothing is reconnected. If a server cannot do that, reconnect the session so it learns about the new layout.
 
 ## The menu bar
 
