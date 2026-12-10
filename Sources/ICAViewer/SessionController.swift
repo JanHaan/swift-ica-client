@@ -281,24 +281,85 @@ final class SessionController: NSObject {
         Task { await session.close() }
     }
 
-    /// Screen configuration changed. With the same session size, the new layout goes to the host (TWI
-    /// 0x3b, Thinwire 0x1D) and windows are re-placed. A different size would need a Thinwire resize
-    /// (C2H 0x1E, enhanced mode change; the server echoed cap 0x19) followed by TWI PAUSE/RESUME and a
-    /// window replay; that is not implemented. Instead the session keeps its size: screens still in
-    /// place keep their monitor, others map through the primary's scale, clipped to the session, so
-    /// Windows moves windows off monitors that are gone (`ScalingLayout.keepingSession`).
+    private var screenChangeTimer: DispatchWorkItem?
+    /// The layout a resize was sent for (Thinwire C2H 0x1E); it applies at the host's Thinwire INIT of its size.
+    private var resizeTarget: ScalingLayout?
+    /// True from sending a resize until its INIT or its timeout: further screen changes wait for it.
+    private var resizeWaiting = false
+    /// How long a resize may wait for the host's INIT before the session keeps its size (`keepingSession`).
+    private static let resizeTimeout: TimeInterval = 15
+
+    /// Screen configuration changed (docs/80 §3.4). One change fires several notifications (a resolution change, a
+    /// screen plugged in), so the layout is decided 1 s after the last one.
     private func screensChanged() {
         // A desktop session keeps its window's layout; the window stays where the user put it.
         if desktopMode { return }
-        let next = layout.keepingSession(screens: Self.currentScreens())
+        screenChangeTimer?.cancel()
+        let work = DispatchWorkItem { [weak self] in self?.applyScreenChange() }
+        screenChangeTimer = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1, execute: work)
+    }
+
+    /// If every screen fits the session (`ScalingLayout.screenChange`), the new layout goes to the host (TWI 0x3b,
+    /// Thinwire 0x1D) and windows are re-placed. Otherwise the session is resized as the stock client does (Thinwire C2H
+    /// 0x1E with the rebuilt caps); the host answers with a Thinwire INIT of the new size, then TWI PAUSE/RESUME replays
+    /// the windows (`surfaceChanged`). A host that cannot resize keeps the session size (`keepingSession`).
+    private func applyScreenChange() {
+        guard !ended, !resizeWaiting else { return }
+        let screens = Self.currentScreens()
+        switch layout.screenChange(screens: screens, limit: ScalingLimits.sessionLimit()) {
+        case .unchanged:
+            return
+        case .relayout(let next):
+            useLayout(next, sendMonitors: true)
+        case .resize(let target, let fallback):
+            var display = session.wd.configuration.display   // the flags of the connect (H.264, YUV 4:4:4, colour)
+            target.apply(to: &display)
+            vlog("screens changed: \(screens.count) screen(s) do not fit the \(layout.width)x\(layout.height) session; resizing to \(target.width)x\(target.height)")
+            target.logLines.forEach(vlog)
+            resizeTarget = target
+            resizeWaiting = true
+            session.resizeDisplay(display, layout: target.wdMonitors, monitors: target.twiMonitors) { [weak self] sent in
+                guard !sent else { return }
+                DispatchQueue.main.async {
+                    guard let self, self.resizeTarget == target else { return }
+                    vlog("screens changed: the host cannot resize (no cap 0x19 or no Thinwire INIT yet); the session keeps its size")
+                    self.resizeTarget = nil
+                    self.resizeWaiting = false
+                    self.useLayout(fallback, sendMonitors: true)
+                }
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + Self.resizeTimeout) { [weak self] in
+                guard let self, self.resizeWaiting, self.resizeTarget == target else { return }
+                vlog("screens changed: no Thinwire INIT \(target.width)x\(target.height) within \(Int(Self.resizeTimeout)) s; the session keeps its size")
+                self.resizeWaiting = false
+                self.useLayout(self.layout.keepingSession(screens: Self.currentScreens()), sendMonitors: true)
+            }
+        }
+    }
+
+    /// The host's Thinwire INIT: if it has the size of the resize sent, the session now has that layout (ICASession has
+    /// switched the mouse scaling and the TWI monitors before its PAUSE/RESUME). Then a screen change that came meanwhile.
+    private func resizeAnswered(_ info: ThinwireSessionInfo) {
+        guard let target = resizeTarget, target.width == info.width, target.height == info.height else { return }
+        resizeTarget = nil
+        resizeWaiting = false
+        useLayout(target, sendMonitors: false)
+        screensChanged()
+    }
+
+    private func useLayout(_ next: ScalingLayout, sendMonitors: Bool) {
         guard next != layout else { return }
         let previous = layout
         layout = next
-        vlog("screens changed: \(next.monitors.count) monitor(s) \(next.monitors.map { "\($0.bounds.left),\($0.bounds.top) \($0.bounds.width)x\($0.bounds.height) @\($0.scale)x" })")
-        let wd = next.wdMonitors, twiMonitors = next.twiMonitors
-        session.send { driver, twi in
-            twi.setMonitors(twiMonitors)
-            if wd.count > 1 || driver.configuration.display.monitors.count > 1 { driver.send(WDModules.thinwireMonitorUpdate(wd)) }
+        Self.lastLayout = next
+        vlog("screens changed: \(next.monitors.count) monitor(s) \(next.monitors.map { "\($0.bounds.left),\($0.bounds.top) \($0.bounds.width)x\($0.bounds.height) @\($0.scale)x" }) in \(next.width)x\(next.height)")
+        if sendMonitors {
+            let wd = next.wdMonitors, twiMonitors = next.twiMonitors
+            session.send { driver, twi in
+                twi.setMonitors(twiMonitors)
+                if wd.count > 1 || driver.display.monitors.count > 1 { driver.send(WDModules.thinwireMonitorUpdate(wd)) }
+            }
         }
         if previous.monitors.map(\.scale) != next.monitors.map(\.scale) || previous.monitors.map(\.frame) != next.monitors.map(\.frame) {
             lastCursorScale = nil
@@ -571,8 +632,8 @@ final class SessionController: NSObject {
         lastSeed = nil
         surfaceSize = CGSize(width: info.width, height: info.height)
         vlog("Thinwire INIT \(info.width)x\(info.height) depth \(info.colorDepth) profile \(info.profile)")
-        let display = session.wd.configuration.display
-        if info.width != display.width || info.height != display.height {
+        resizeAnswered(info)
+        if info.width != layout.width || info.height != layout.height {
             vlog("warning: server session size differs from the screen; coordinates will be off")
         }
         windows.values.forEach { $0.view.refresh() }
@@ -979,8 +1040,7 @@ final class SessionController: NSObject {
     func mouse(x: Int, y: Int, state: WDBuild.MouseState) {
         guard !inputBlocked else { return }
         noteActivity()
-        let display = session.wd.configuration.display
-        let x = min(max(x, 0), display.width - 1), y = min(max(y, 0), display.height - 1)
+        let x = min(max(x, 0), layout.width - 1), y = min(max(y, 0), layout.height - 1)
         lastMouse = (x, y)
         // Moved onto a screen with another client scale: the same pointer bitmap at that screen's size.
         let k = layout.monitors[layout.monitorIndex(forSessionX: x, y: y)].scale

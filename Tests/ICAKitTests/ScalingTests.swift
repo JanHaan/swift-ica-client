@@ -286,6 +286,88 @@ private func allEven(_ r: TWIRect) -> Bool { [r.left, r.top, r.right, r.bottom].
     #expect(more.monitors.count == 1 && more.monitors[0].bounds == single.monitors[0].bounds)
 }
 
+// MARK: Screen change decision (docs/80 §3.4, D199)
+
+/// The user's screens of 2026-12-09 (their log): an external 1920×1080 pt with a 30 pt menu bar; the built-in 1800×1169 pt
+/// Retina with a 39 pt bar; the external to the built-in's right, 360 pt higher. Client scaling 1x.
+private let external = screen(0, 0, 1920, 1080, menuBar: 30, scale: 2)
+private let builtInMain = screen(0, 0, 1800, 1169, menuBar: 39, scale: 2)
+private let externalRight = screen(1800, 360, 1920, 1080, menuBar: 30, scale: 2)
+private let oneX = ScalingSettings(windows: .auto, client: .fixed(1))
+
+@Test func usersResolutionChangeResizesTheSessionInsteadOfClipping() throws {
+    // Connected with the external screen alone: 1920×1050.
+    let start = ScalingLayout.resolve(screens: [external], settings: oneX)
+    #expect(start.width == 1920 && start.height == 1050)
+    // The old behaviour, as logged: the built-in alone is clipped to 1800×1050, then the external comes back as 120×690.
+    let clipped = start.keepingSession(screens: [builtInMain])
+    #expect(clipped.monitors.map(\.bounds) == [TWIRect(left: 0, top: 0, right: 1800, bottom: 1050)])
+    let sliver = clipped.keepingSession(screens: [builtInMain, externalRight])
+    #expect(sliver.monitors.map(\.bounds) == [TWIRect(left: 0, top: 0, right: 1800, bottom: 1050),
+                                               TWIRect(left: 1800, top: 0, right: 1920, bottom: 690)])
+    #expect(!sliver.fits([builtInMain, externalRight]))
+    // Now: the built-in alone does not fit (80 pt cut off), so the session is resized to 1800×1130.
+    guard case .resize(let alone, let fallback) = start.screenChange(screens: [builtInMain]) else { Issue.record("no resize"); return }
+    #expect(alone.width == 1800 && alone.height == 1130 && fallback == clipped)
+    #expect(alone.settings == oneX && alone.monitors.map(\.scale) == [1])
+    // Then the external screen: resized to the layout a new connect has (as the user's connect of 2026-12-10 logged).
+    guard case .resize(let both, _) = alone.screenChange(screens: [builtInMain, externalRight]) else { Issue.record("no resize"); return }
+    #expect(both == ScalingLayout.resolve(screens: [builtInMain, externalRight], settings: oneX))
+    #expect(both.width == 3720 && both.height == 1410)
+    #expect(both.monitors.map(\.bounds) == [TWIRect(left: 0, top: 280, right: 1800, bottom: 1410),
+                                            TWIRect(left: 1800, top: 0, right: 3720, bottom: 1050)])
+    #expect(both.fits([builtInMain, externalRight]))
+    // A window can be placed anywhere on the external screen again: its bottom-right corner maps into its monitor.
+    #expect(both.monitorIndex(forPoint: CGPoint(x: 3700, y: 400)) == 1)
+    #expect(both.sessionPoint(CGPoint(x: 3719, y: 361)) == (x: 3719, y: 1049))
+    // The same screens again: nothing to do.
+    #expect(both.screenChange(screens: [builtInMain, externalRight]) == .unchanged)
+}
+
+@Test func screenChangesThatFitKeepTheSessionSize() {
+    let start = ScalingLayout.resolve(screens: [builtInMain, externalRight], settings: oneX)
+    // Unplugging the external screen: the built-in keeps its monitor, no resize (Windows moves windows off the gone one).
+    guard case .relayout(let unplugged) = start.screenChange(screens: [builtInMain]) else { Issue.record("no relayout"); return }
+    #expect(unplugged.width == 3720 && unplugged.height == 1410 && unplugged.monitors.count == 1)
+    #expect(unplugged.monitors[0].bounds == start.monitors[0].bounds)
+    // A menu bar that starts hiding (39 pt more on the built-in) fits within the tolerance: no resize.
+    let hidden = screen(0, 0, 1800, 1169, scale: 2)
+    guard case .relayout(let barHidden) = start.screenChange(screens: [hidden, externalRight]) else { Issue.record("no relayout"); return }
+    #expect(barHidden.width == 3720 && barHidden.height == 1410)
+    // The Dock moving changes the work area only.
+    let dock = ScalingScreen(frame: builtInMain.frame, visible: CGRect(x: 0, y: 70, width: 1800, height: 1060), backingScale: 2)
+    guard case .relayout(let docked) = start.screenChange(screens: [dock, externalRight]) else { Issue.record("no relayout"); return }
+    #expect(docked.monitors.map(\.bounds) == start.monitors.map(\.bounds))
+    // No screens for a moment during a reconfiguration: unchanged (no resize to a made-up screen).
+    #expect(start.screenChange(screens: []) == .unchanged)
+}
+
+@Test func largerResolutionAndAddedScreenResize() {
+    // The macOS VM of S34: 1280×720 pt at 2x, then 1920×1080 pt at 2x (Auto: 2 px per point).
+    let small = ScalingLayout.resolve(screens: [screen(0, 0, 1280, 720, menuBar: 30, scale: 2)], settings: auto)
+    #expect(small.width == 2560 && small.height == 1380)
+    guard case .resize(let large, _) = small.screenChange(screens: [screen(0, 0, 1920, 1080, menuBar: 30, scale: 2)]) else {
+        Issue.record("no resize"); return
+    }
+    #expect(large.width == 3840 && large.height == 2100 && large.monitors[0].windowsPercent == 200)
+    // Back to the smaller mode: the screen fits the larger session, which keeps its size.
+    guard case .relayout(let back) = large.screenChange(screens: [screen(0, 0, 1280, 720, menuBar: 30, scale: 2)]) else {
+        Issue.record("no relayout"); return
+    }
+    // (Mapped through the old map, which is anchored at the larger screen's top-left: macOS y grows upwards.)
+    #expect(back.width == 3840 && back.height == 2100 && back.monitors[0].bounds == TWIRect(left: 0, top: 720, right: 2560, bottom: 2100))
+    // A 2x single-screen session gaining this Mac's external screen: the external would be cut off, so a resize to what
+    // a connect gives (Auto above the limit: 1x, with its note).
+    let single = ScalingLayout.resolve(screens: [thisMac[0]], settings: auto)
+    guard case .resize(let more, _) = single.screenChange(screens: thisMac) else { Issue.record("no resize"); return }
+    #expect(more == ScalingLayout.resolve(screens: thisMac, settings: auto) && more.width == 4360 && more.uniformScale == 1)
+    // The size limit applies as at connect.
+    guard case .resize(let limited, _) = single.screenChange(screens: thisMac, limit: (width: 4000, height: 4096)) else {
+        Issue.record("no resize"); return
+    }
+    if case .exceedsAtOneX = limited.note {} else { Issue.record("expected exceedsAtOneX, got \(String(describing: limited.note))") }
+}
+
 // MARK: Redraw range
 
 @Test func redrawRequestsAreClippedTo12Bits() {

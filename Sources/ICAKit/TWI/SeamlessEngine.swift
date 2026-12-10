@@ -161,6 +161,14 @@ public final class SeamlessEngine: VirtualChannelEngine {
         if hostWantsMonitorLayout, !monitors.isEmpty { send(TWIRequest.monitorLayout(monitors)) }
     }
 
+    /// The session was resized (docs/80 §3.4): new size and monitors, nothing sent yet. The PAUSE/RESUME after the new
+    /// Thinwire INIT sends the monitor layout, `setMonitors(monitors)` the metrics.
+    public func sessionResized(width: Int32, height: Int32, monitors list: [TWIMonitor]) {
+        config.sessionWidth = width
+        config.sessionHeight = height
+        monitors = list
+    }
+
     /// Set the local monitor layout (session pixels). Re-sends metrics when the channel is already open.
     /// Debouncing (the reference client waits 1200 ms) is up to the caller.
     public func setMonitors(_ list: [TWIMonitor]) {

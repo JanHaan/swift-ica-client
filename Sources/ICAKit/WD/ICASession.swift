@@ -80,6 +80,8 @@ public final class ICASession: @unchecked Sendable {
     public var pauseResumeOnThinwireInit = true
     /// When that PAUSE/RESUME last actually went out (the host then re-announces its windows). Session queue.
     public private(set) var lastPauseResumeSent: Date?
+    /// A resize sent (C2H 0x1E) and not yet answered by a Thinwire INIT of its size (docs/80 §3.4). Session queue only.
+    private var pendingResize: (display: WDDisplay, monitors: [TWIMonitor])?
     /// Handshake milestones for the early-drop classification (session queue).
     private var dropMonitor = EarlyDropMonitor()
     /// Last packets each way, redacted (session queue; dumped on an early drop).
@@ -251,6 +253,16 @@ public final class ICASession: @unchecked Sendable {
             // From the first Thinwire INIT on, a dead link is resumed (docs/20 §3.12.2, early drop).
             self.transport.markEstablished()
             self.dropMonitor.thinwireInit()
+            // The host's answer to our resize: from now on the session has the new size (mouse, redraw, TWI metrics).
+            var resized: [TWIMonitor]?
+            if let p = self.pendingResize, p.display.width == info.width, p.display.height == info.height {
+                self.pendingResize = nil
+                self.wd.setDisplay(p.display)
+                self.seamless.sessionResized(width: Int32(info.width), height: Int32(info.height), monitors: p.monitors)
+                resized = p.monitors
+                self.onEvent(.log("Thinwire INIT answers the resize to \(info.width)x\(info.height)"))
+            }
+            defer { if let resized { self.seamless.setMonitors(resized) } }
             let text: String
             if !self.pauseResumeOnThinwireInit { text = "disabled" }
             else if self.seamless.pauseResume() {
@@ -343,6 +355,21 @@ public final class ICASession: @unchecked Sendable {
     /// Runs `block` on the session queue (inline if already there).
     public func perform(_ block: @escaping () -> Void) {
         if DispatchQueue.getSpecific(key: Self.queueKey) == true { block() } else { queue.async(execute: block) }
+    }
+
+    /// Resizes the session to `display` (docs/80 §3.4, as the stock client does on a display change): Thinwire C2H 0x1E with
+    /// the new size and the caps blob rebuilt (cap 0x20, and 0x11 for every monitor in `layout`). The host answers with a Thinwire
+    /// INIT of the new size; at that INIT the driver, the TWI size and `monitors` switch over, before the PAUSE/RESUME.
+    /// `done(false)` if the host did not echo cap 0x19 (no enhanced mode change) or no INIT has come yet; session queue.
+    public func resizeDisplay(_ display: WDDisplay, layout: [WDMonitor], monitors: [TWIMonitor], done: @escaping (Bool) -> Void) {
+        perform { [self] in
+            guard !closed, let info = thinwire.sessionInfo, info.has(0x19) else { return done(false) }
+            pendingResize = (display, monitors)
+            let caps = WDModules.thinwireResizeCapabilities(display: display, monitors: layout)
+            onEvent(.log("Thinwire: resize to \(display.width)x\(display.height) (C2H 0x1E, caps \(caps.count) B)"))
+            thinwire.sendResize(width: display.width, height: display.height, capabilityBlob: Data(caps))
+            done(true)
+        }
     }
 
     /// Runs `body` on the session queue with the driver and the seamless engine (input, TWI requests).

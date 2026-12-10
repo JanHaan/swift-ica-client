@@ -127,6 +127,9 @@ public final class WinstationDriver {
     }
 
     public let configuration: Configuration
+    /// The session's display now: `configuration.display` until a resize (Thinwire C2H 0x1E) is answered by a Thinwire INIT
+    /// of the new size (docs/80 §3.4). Mouse positions are normalised by its size. Session queue only.
+    public private(set) var display: WDDisplay
     /// One transport write (one CGP data packet).
     public var transmit: ([UInt8]) -> Void = { _ in }
     public var onEvent: (Event) -> Void = { _ in }
@@ -163,6 +166,7 @@ public final class WinstationDriver {
     public init(configuration: Configuration, encryptionKey: UInt8 = UInt8.random(in: 1...255),
                 obfuscationSeed: UInt8 = UInt8.random(in: 1...255)) {
         self.configuration = configuration
+        display = configuration.display
         crypto = WDEncryptionPD(key: encryptionKey)
         self.obfuscationSeed = obfuscationSeed
         if let cookie = configuration.acrReconnectCookie, !cookie.isEmpty { acrCookie = cookie }
@@ -623,16 +627,19 @@ public final class WinstationDriver {
     public func keyScancodes(_ codes: [UInt8], up: Bool) { send(WDBuild.multiScancode(codes, up: up)) }
     public func keyUnicode(_ unit: UInt16, flags: WDBuild.UnicodeFlags) { send(WDBuild.unicodeKey(unit, flags: flags)) }
 
-    /// Mouse event at a pixel position of the session (size from the configuration's display).
+    /// The session was resized (docs/80 §3.4): later mouse positions and redraws use the new size.
+    public func setDisplay(_ new: WDDisplay) { display = new }
+
+    /// Mouse event at a pixel position of the session (size from the current display).
     public func mouse(x: Int, y: Int, state: WDBuild.MouseState) {
-        let (nx, ny) = WDBuild.normalise(x: x, y: y, width: configuration.display.width, height: configuration.display.height)
+        let (nx, ny) = WDBuild.normalise(x: x, y: y, width: display.width, height: display.height)
         send(WDBuild.mouse([WDBuild.MouseRecord(x: nx, y: ny, state: state)]))
     }
 
     /// Several mouse records in one packet (e.g. a move followed by a button change).
     public func mouse(_ events: [(x: Int, y: Int, state: WDBuild.MouseState)]) {
         guard !events.isEmpty else { return }
-        let d = configuration.display
+        let d = display
         send(WDBuild.mouse(events.map { e in
             let (nx, ny) = WDBuild.normalise(x: e.x, y: e.y, width: d.width, height: d.height)
             return WDBuild.MouseRecord(x: nx, y: ny, state: e.state)
@@ -646,13 +653,13 @@ public final class WinstationDriver {
 
     public func wheel(x: Int, y: Int, delta: Int16) {
         guard initRequest?.extendedMouse ?? false else { return }
-        let (nx, ny) = WDBuild.normalise(x: x, y: y, width: configuration.display.width, height: configuration.display.height)
+        let (nx, ny) = WDBuild.normalise(x: x, y: y, width: display.width, height: display.height)
         send(WDBuild.wheel(x: nx, y: ny, delta: delta))
     }
 
     /// Repaint request; clipped to the 12-bit range (larger values would wrap, docs/80 §5 item 3).
     public func redraw(left: Int = 0, top: Int = 0, right: Int? = nil, bottom: Int? = nil) {
-        let r = right ?? configuration.display.width, b = bottom ?? configuration.display.height
+        let r = right ?? display.width, b = bottom ?? display.height
         let c = ThinwireCapabilities.redrawable(TWRect(left, top, r - left, b - top))
         guard !c.isEmpty else { return }
         send(WDBuild.redraw(left: c.x, top: c.y, right: c.maxX, bottom: c.maxY))

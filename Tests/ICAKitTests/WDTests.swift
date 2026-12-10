@@ -403,6 +403,24 @@ final class RecordingEngine: VirtualChannelEngine {
     #expect(session.seamless.config.seamless)
 }
 
+@Test func resizeIsAnEnhancedModeChangeWithTheRebuiltCaps() throws {
+    // As the stock Mac client sent it after a display mode change (D199): 3A len 1E, u8 0, u8 24 bpp, u16 1920, u16 1080,
+    // u16 caps length, then the caps blob of the new display.
+    var display = WDDisplay(width: 1920, height: 1080)
+    display.scalePercent = 200
+    display.yuv444 = false
+    let caps = WDModules.thinwireCapabilities(display: display)
+    #expect(caps == WDModules.thinwireCapabilities(scalePercent: 200, monitors: [], h264: true, yuv444: false))
+    guard case .wdPacket(let type, let body) = ThinwireCapabilities.enhancedModeChange(width: 1920, height: 1080, capabilityBlob: Data(caps)) else {
+        Issue.record("not a WD packet"); return
+    }
+    #expect(type == 0x3A)
+    let b = [UInt8](body)
+    #expect(Int(b[0]) | Int(b[1]) << 8 == b.count - 2)
+    #expect(Array(b[2..<11]) == [0x1E, 0x00, 0x18, 0x80, 0x07, 0x38, 0x04, UInt8(caps.count & 0xff), UInt8(caps.count >> 8)])
+    #expect(Array(b[11...]) == caps)
+}
+
 @Test func thinwireCapsCarryMonitorLayoutAndH264Toggle() {
     let mons = [WDMonitor(left: 0, top: 271, right: 1800, bottom: 1440, workLeft: 0, workTop: 338, workRight: 1800, workBottom: 1440, scalePercent: 200),
                 WDMonitor(left: 1800, top: 0, right: 4360, bottom: 1440, workLeft: 1800, workTop: 28, workRight: 4360, workBottom: 1440, scalePercent: 200)]

@@ -518,6 +518,45 @@ public struct ScalingLayout: Equatable, Sendable {
 
     // MARK: Screen changes during a session
 
+    /// What a screen change during a session does (docs/80 §3.4).
+    public enum ScreenChange: Equatable, Sendable {
+        /// The same layout: nothing to send.
+        case unchanged
+        /// The session keeps its size and every screen fits: the new monitors go to the host (TWI 0x3b, Thinwire 0x1D).
+        case relayout(ScalingLayout)
+        /// A screen does not fit the session: resize it to `target` (Thinwire C2H 0x1E), which applies at the host's new
+        /// Thinwire INIT. `fallback` (the session size kept, `keepingSession`) if the host cannot resize.
+        case resize(target: ScalingLayout, fallback: ScalingLayout)
+    }
+
+    /// How much of a screen (points, per dimension) a monitor may lack and still count as fitting: a menu bar that
+    /// starts or stops hiding, or a notch band, does not resize the session.
+    public static let fitTolerance: CGFloat = 48
+
+    /// The decision for new screens (docs/80 §3.4). The session keeps its size when `keepingSession` gives every screen
+    /// a monitor of (nearly) its whole area: screens unplugged, the Dock or the arrangement of same-sized screens changed.
+    /// Otherwise (a screen added that the session cannot hold, a larger resolution) it is resized to the layout a new
+    /// connect would choose, with the settings of this session. No screens (a moment during reconfiguration): unchanged.
+    public func screenChange(screens input: [ScalingScreen],
+                             limit: (width: Int, height: Int) = (ScalingLimits.maxSessionWidth, ScalingLimits.maxSessionHeight)) -> ScreenChange {
+        guard !input.isEmpty else { return .unchanged }
+        let kept = keepingSession(screens: input)
+        if kept.fits(input) { return kept == self ? .unchanged : .relayout(kept) }
+        let target = Self.resolve(screens: input, settings: settings, limit: limit)
+        if target.width == width && target.height == height { return target == self ? .unchanged : .relayout(target) }
+        return .resize(target: target, fallback: kept)
+    }
+
+    /// True if every screen has a monitor that covers its area (session frame) up to `fitTolerance` in each dimension.
+    public func fits(_ screens: [ScalingScreen]) -> Bool {
+        screens.allSatisfy { s in
+            let area = belowMenuBar ? s.sessionFrame : s.frame
+            return monitors.contains { m in
+                m.screen.frame == s.frame && area.width - m.frame.width <= Self.fitTolerance && area.height - m.frame.height <= Self.fitTolerance
+            }
+        }
+    }
+
     /// The layout for new screens without changing the session size (docs/80 §3.2): the same rule if
     /// it gives the same size; otherwise screens that are still where they were keep their monitor,
     /// others map through the primary monitor's scale and are clipped to the session (dropped if they

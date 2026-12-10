@@ -487,7 +487,24 @@ public enum WDModules {
         return WDBuild.thinwire(sub: 0x1D, [UInt8(data.count & 0xff), UInt8(data.count >> 8)] + data)
     }
 
-    public static func thinwireCapabilities(scalePercent: UInt16, monitors: [WDMonitor], h264: Bool, yuv444: Bool = false) -> [UInt8] {
+    /// The Thinwire caps blob for a display, as in the CTXTW module.
+    public static func thinwireCapabilities(display: WDDisplay) -> [UInt8] {
+        thinwireCapabilities(scalePercent: display.scalePercent, monitors: display.monitors, h264: display.advertiseH264,
+                             yuv444: display.yuv444 ?? VideoDecodeSupport.advertiseYUV444)
+    }
+
+    /// The caps blob of a resize (C2H 0x1E, docs/80 §3.4): as in the module, but cap 0x11 is always there, also for one
+    /// monitor, with its first byte 8 as in C2H 0x1D. The stock Mac client sends it so [B, D199]; without it the host
+    /// answers with a Thinwire INIT of the old size [L, D199].
+    public static func thinwireResizeCapabilities(display: WDDisplay, monitors: [WDMonitor]) -> [UInt8] {
+        let caps = thinwireCapabilities(scalePercent: display.scalePercent, monitors: monitors, h264: display.advertiseH264,
+                                        yuv444: display.yuv444 ?? VideoDecodeSupport.advertiseYUV444, layoutAlways: true)
+        return caps
+    }
+
+    /// `layoutAlways`: cap 0x11 also for one monitor, first byte 8 (the resize form, `thinwireResizeCapabilities`).
+    public static func thinwireCapabilities(scalePercent: UInt16, monitors: [WDMonitor], h264: Bool, yuv444: Bool = false,
+                                            layoutAlways: Bool = false) -> [UInt8] {
         let scales = monitors.count > 1 ? monitors.map(\.scalePercent) : [scalePercent]
         var dpi: [UInt8] = [0x02, 0x00, UInt8(scales.count), 0x00]
         for sc in scales { dpi += [UInt8(sc & 0xff), UInt8(sc >> 8)] }
@@ -496,7 +513,13 @@ public enum WDModules {
             return [UInt8(n & 0xff), UInt8(n >> 8), id, 0x00] + data
         }
         var entries: [[UInt8]] = [entry(0x20, dpi)]
-        if monitors.count > 1 { entries.append(entry(0x11, monitorLayoutData(monitors))) }
+        if layoutAlways, !monitors.isEmpty {
+            var data = monitorLayoutData(monitors)
+            data[0] = 8
+            entries.append(entry(0x11, data))
+        } else if monitors.count > 1 {
+            entries.append(entry(0x11, monitorLayoutData(monitors)))
+        }
         entries += [
             [0x04, 0x00, 0x04, 0x00],
             [0x04, 0x00, 0x03, 0x00],
@@ -543,8 +566,7 @@ public enum WDModules {
         w.u8(0)
         w.u32(UInt32((1 << bits) / 12))
         w.u32(0)
-        let caps = thinwireCapabilities(scalePercent: display.scalePercent, monitors: display.monitors, h264: display.advertiseH264,
-                                        yuv444: display.yuv444 ?? VideoDecodeSupport.advertiseYUV444)
+        let caps = thinwireCapabilities(display: display)
         w.u16(UInt16(caps.count))
         w.reference(caps)
         return w.bytes()
