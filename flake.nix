@@ -12,7 +12,7 @@
       # here, so that a developer, an agent and CI build with the same one.
       devShells = each (pkgs: {
         default = pkgs.mkShell { packages = [ pkgs.python3 pkgs.git pkgs.cargo pkgs.rustc ]; };
-      } // pkgs.lib.optionalAttrs pkgs.stdenv.isLinux {
+      } // pkgs.lib.optionalAttrs pkgs.stdenv.hostPlatform.isLinux {
         wayland = pkgs.mkShell {
           packages = [
             pkgs.gobject-introspection pkgs.gtk4

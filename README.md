@@ -178,9 +178,10 @@ it contains session tickets and screen content.
 On Linux with a Wayland compositor, run
 `nix develop .#wayland -c python3 linux/shell.py` from the repository root.
 Choose **Open colour bars** with Space or a click. A second window replaces
-the picker. Check for blue on the left and amber on the right, press a
-letter and click the bars. The counters should each read one. Escape or
-the window close button exits. The terminal prints event names only.
+the picker. Check for blue on the left and amber on the right, tap a
+lowercase letter once and click the bars. The counters should each read one. Escape or
+the window close button exits. Repeats and modifier presses count too.
+The terminal prints event names and DRAW for each repaint.
 The demo uses synthetic data and needs no account or running server.
 
 Run `python3 -m unittest discover -s scripts/tests -p test_linux_shell.py`

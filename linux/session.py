@@ -41,3 +41,23 @@ class Session:
         else:
             return False
         return True
+
+
+class FrameDelivery:
+    """Own a single pending callback until it runs or the window closes."""
+
+    def __init__(self, loop, deliver):
+        self.loop = loop
+        self.deliver = deliver
+        self.source = loop.idle_add(self.run)
+
+    def run(self):
+        if self.source is not None:
+            self.source = None
+            self.deliver()
+        return False  # One-shot idle source.
+
+    def cancel(self):
+        if self.source is not None:
+            self.loop.source_remove(self.source)
+            self.source = None
