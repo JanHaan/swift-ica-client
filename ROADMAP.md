@@ -159,7 +159,7 @@ separates unavailable and unverified paths.
 
 ### R1.20 — Compare Rust and Swift launch routing
 
-Status: planned
+Status: active
 Depends on: R1.10
 
 Port the pure connection planning rules in ICAConnectPlan and EDTPolicy.choose,
