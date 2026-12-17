@@ -110,6 +110,27 @@ fn child<'a>(n: Node<'a, '_>, key: &str) -> Option<Node<'a, 'a>> {
     found.next().is_none().then_some(first)
 }
 
+fn domain<'a>(req: Node<'a, '_>, user: &str) -> Option<&'a str> {
+    let (prefix, name) = user.split_once('\\')?;
+    if prefix.is_empty() || name.is_empty() {
+        return None;
+    }
+    let combo = child(child(req, "Input")?, "ComboBox")?;
+    let choices = child(combo, "DisplayValues")?;
+    let mut matched = None;
+    for choice in choices.children().filter(Node::is_element) {
+        let display = child(choice, "Display")?.text()?;
+        let value = child(choice, "Value")?.text()?;
+        if display.eq_ignore_ascii_case(prefix) || value.eq_ignore_ascii_case(prefix) {
+            if matched.is_some() {
+                return None;
+            }
+            matched = Some(value);
+        }
+    }
+    matched
+}
+
 fn credentials<'a>(
     doc: &'a Document,
     user: &'a str,
@@ -134,7 +155,7 @@ fn credentials<'a>(
         let value = match (id, kind) {
             ("username", "username") => user,
             ("password", "password") => password,
-            ("domain", "domain") => user.split_once('\\')?.0,
+            ("domain", "domain") => domain(req, user)?,
             ("saveCredentials", "savecredentials") => "false",
             ("loginBtn", "none") => child(child(req, "Input")?, "Button")?.text()?,
             ("", "none") => continue,
@@ -174,9 +195,23 @@ fn direct(ica: String) -> Result<DirectPlan> {
         return Err(Error::Launch);
     }
     let mut fields = Fields::new();
-    for line in ica.lines() {
-        if let Some((key, value)) = line.split_once('=') {
-            fields.insert(key.trim(), value.trim());
+    // Match ICAFile: only advertised application sections override prior keys.
+    let mut applications = std::collections::HashSet::new();
+    let mut listing = false;
+    let mut application = false;
+    for line in ica.split(['\r', '\n', '\x0b', '\x0c', '\u{85}', '\u{2028}', '\u{2029}']) {
+        if let Some((section, _)) = line.strip_prefix('[').and_then(|s| s.split_once(']')) {
+            listing = section == "ApplicationServers";
+            application = applications.contains(section);
+        } else if let Some((key, value)) = line.split_once('=') {
+            if listing {
+                applications.insert(key);
+            }
+            if application {
+                fields.insert(key, value);
+            } else {
+                fields.entry(key).or_insert(value);
+            }
         }
     }
     let p = launch::plan(&fields, &Fields::new()).map_err(|_| Error::Launch)?;

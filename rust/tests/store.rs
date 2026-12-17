@@ -81,3 +81,51 @@ fn rejects_before_transport_or_launch() {
     assert_eq!(result.err(), Some(Error::Selection));
     assert_eq!(http.step, 7);
 }
+
+#[test]
+fn application_fields_override_defaults_but_later_sections_do_not() {
+    let ica="[Defaults]\rAddress=default.example\r[ApplicationServers]\rEditor=\r[Editor]\rAddress=app.example\rEncryptionLevelSession=Basic\r[Other]\rAddress=wrong.example\rEncryptionLevelSession=RC5";
+    let mut http = Store {
+        step: 0,
+        replace: Some((8, ica)),
+    };
+    let plan = launch(&mut http, SITE, "example", "private-password", |_| Some(0)).unwrap();
+    assert_eq!(plan.host, "app.example");
+}
+
+#[test]
+fn domain_selection_uses_advertised_value() {
+    let form=LOGIN.replace("</Requirements>",r#"<Requirement><Credential><ID>domain</ID><Type>domain</Type></Credential>
+    <Input><ComboBox><DisplayValues><DisplayValue><Display>LAB</Display><Value>domain-id</Value></DisplayValue></DisplayValues></ComboBox></Input>
+    </Requirement></Requirements>"#);
+    struct DomainStore<'a>(Store<'a>);
+    impl Transport for &mut DomainStore<'_> {
+        fn send(&mut self, r: web_request::Request) -> Result<String, Error> {
+            if self.0.step == 5 {
+                assert!(r.form.contains(&("username", "example")));
+                assert!(r.form.contains(&("domain", "domain-id")));
+            }
+            (&mut self.0).send(r)
+        }
+    }
+    use ica_core::store::{self as web_request, Transport};
+    for prefix in ["LAB", "unknown"] {
+        let mut http = DomainStore(Store {
+            step: 0,
+            replace: Some((4, &form)),
+        });
+        let result = launch(
+            &mut http,
+            SITE,
+            &format!("{prefix}\\example"),
+            "private-password",
+            |_| Some(0),
+        );
+        if prefix == "LAB" {
+            assert!(result.is_ok())
+        } else {
+            assert_eq!(result.err(), Some(Error::Authentication));
+            assert_eq!(http.0.step, 5);
+        }
+    }
+}

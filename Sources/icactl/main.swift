@@ -14,9 +14,11 @@ if CommandLine.arguments.dropFirst().first == "direct-plan" {
     guard readpassphrase("Password > ", &buffer, buffer.count, RPP_REQUIRE_TTY) != nil else {
         fail("Password entry requires a terminal")
     }
+    let password = String(cString: buffer)
+    buffer.withUnsafeMutableBufferPointer { $0.update(repeating: 0) }
     do {
         let plan = try DirectPlanner.plan(helper: root.appendingPathComponent("rust/target/debug/direct"),
-                                          site: site, user: user, password: String(cString: buffer)) { names in
+                                          site: site, user: user, password: password) { names in
             for (index, name) in names.enumerated() {
                 print(index + 1, name.unicodeScalars.map { $0.escaped(asASCII: true) }.joined())
             }

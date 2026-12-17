@@ -17,6 +17,9 @@ public struct DirectPlanner: Decodable, CustomStringConvertible {
         process.arguments = arguments
         process.standardInput = input
         process.standardOutput = output
+        guard fcntl(input.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1) != -1 else {
+            throw Failure.unavailable
+        }
         try process.run()
         defer {
             try? input.fileHandleForWriting.close()
