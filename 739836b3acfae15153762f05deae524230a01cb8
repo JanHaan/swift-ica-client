@@ -1,0 +1,4 @@
+Gate: passed on tree 540a04a039e28242ecf2a1a60521269b6b58cd62 at 2026-12-17T13:18Z
+Commands: python3 check.py; python3 -m unittest discover -s scripts/tests; python3 scripts/platform_gate.py; swift build; swift test
+Candidate: hosted-swift (hosted-swift)
+Review: hosted-swift passed by Codex at 2026-12-17T13:15Z

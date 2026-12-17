@@ -1,0 +1,4 @@
+Gate: passed on tree c833281d63198af6a9356bb05a76becbb0e1a853 at 2026-12-17T13:13Z
+Commands: python3 check.py; python3 -m unittest discover -s scripts/tests; python3 scripts/platform_gate.py; swift build; swift test
+Candidate: R1.20 (R1.20)
+Review: R1.20 passed by claude-opus-5-5 at 2026-12-17T13:10Z
