@@ -205,6 +205,13 @@ private func contains(_ haystack: [UInt8], _ needle: [UInt8]) -> Bool {
 }
 
 @Suite struct GDTHexLogTests {
+    @Test func wordsIgnoreIncompleteTailAndRespectPrefix() {
+        let bytes: [UInt8] = [0x12, 0x34, 0x56, 0xFE, 0xCD, 0xAB]
+        #expect(GDTHexLog.words(bytes, size: 2, count: 5) == [0x3412, 0xFE56])
+        #expect(GDTHexLog.words(bytes, size: 4) == [0xFE563412])
+        #expect(GDTHexLog.words(bytes, size: 4, count: 3).isEmpty)
+    }
+
     @Test func lineHasHeaderWordsTotalAndCappedHex() {
         let payload: [UInt8] = [0x01, 0x00, 0x2C, 0x00, 0x78, 0x56, 0x34, 0x12] + (0..<300).map { UInt8($0 & 0xFF) }
         let w = GDTHostWrite(index: 3, elapsed: 1.25, wdType: 0x31, bytes: payload)
