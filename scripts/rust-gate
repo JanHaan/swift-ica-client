@@ -21,10 +21,25 @@ mkdir "$tmp/src"
 tar -xf "$tmp/source.tar" -C "$tmp/src"
 (
     cd "$tmp/src"
+    # Pass only the variable name to Nix, never the proxy URL.
+    lane=$1
+    set --
+    if [ "$lane" = linux ] && [ -n "${https_proxy:-}" ]; then
+        set -- --keep https_proxy
+    fi
     nix --extra-experimental-features 'nix-command flakes' develop "path:$PWD" \
-        --no-update-lock-file --ignore-environment --keep HOME --keep TMPDIR \
+        --no-update-lock-file --ignore-environment --keep HOME --keep TMPDIR "$@" \
         -c sh -ec '
             export CARGO_HOME="$PWD/.cargo-home" CARGO_TARGET_DIR="$PWD/target"
+            if [ -n "${https_proxy:-}" ]; then
+                # A failed download can echo proxy details into the public log.
+                cargo fetch --locked --manifest-path rust/Cargo.toml >/dev/null 2>&1 || {
+                    echo "Locked Cargo fetch via HTTPS proxy failed" >&2
+                    exit 1
+                }
+                unset https_proxy
+                export CARGO_NET_OFFLINE=true
+            fi
             rustc -Vv
             cargo -V
             cargo build --locked --manifest-path rust/Cargo.toml

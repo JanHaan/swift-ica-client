@@ -125,6 +125,12 @@ failures can display ticket and password fields. To check the comparison,
 change the expected route for `plain` to `gateway`, rerun both commands
 and restore the row. Both tests should fail on `plain`.
 
+On NixOS the worker preserves a nonempty `https_proxy` for the locked
+Cargo fetch. It suppresses download diagnostics to keep proxy details out
+of logs, then unsets the variable and builds and tests offline. Configure
+the proxy on the worker only. The Mac and hosted lanes keep their usual
+isolated environment.
+
 For promotion, check out the reviewed candidate on a trusted NixOS
 worker and run `scripts/rust-gate linux > linux.pass 2> linux.log`
 with both files outside the checkout (use absolute paths). Keep the
