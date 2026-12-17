@@ -138,7 +138,7 @@ of fixtures. The items below use synthetic data.
 
 ### R1.10 — Establish the cross-platform gate
 
-Status: active
+Status: complete
 Depends on: none
 
 Provide reproducible Rust builds and tests on NixOS and macOS. Run the
@@ -148,6 +148,13 @@ Record which direct and gateway routes are actually available on the Linux works
 Mac and Linux lab host without recording private addresses or starting lab VMs.
 Exit evidence: a clean Rust build and test on both platforms, the Mac Swift
 suite, and a negative control for missing or stale platform evidence.
+
+Done: The locked Rust smoke crate builds and tests from a fresh export on
+NixOS and macOS. The Mac gate requires the Linux result for its own tree
+and runs Swift build and test. scripts/tests/test_platform_gate.py rejects
+missing, failed, wrong-platform and stale results. README.md covers the
+handoff without SSH access. The [route inventory](roadmap/inputs/routes-2026-12-17.md)
+separates unavailable and unverified paths.
 
 ### R1.20 — Compare Rust and Swift launch routing
 
