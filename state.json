@@ -1,0 +1,102 @@
+{
+  "name": "R1.20",
+  "kind": "item",
+  "worktree": "/Users/jan/src/ica-roadmap-public-r1-20",
+  "branch": "r1-20",
+  "base": "3b7be8a58acd4b3082266a229547195e473f5391",
+  "started": "2026-12-17T12:55Z",
+  "reserved": {
+    "decision": [
+      16,
+      25
+    ],
+    "row": [
+      14,
+      23
+    ],
+    "question": [
+      12,
+      21
+    ]
+  },
+  "gates": [
+    {
+      "commit": "56d5cc6cf6472b2a41207dd9296f3505fe9fb301",
+      "tree": "c833281d63198af6a9356bb05a76becbb0e1a853",
+      "passed": true,
+      "commands": [
+        "python3 check.py",
+        "python3 -m unittest discover -s scripts/tests",
+        "python3 scripts/platform_gate.py",
+        "swift build",
+        "swift test"
+      ],
+      "log": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.20/runs/gate-56d5cc6cf647-1.log",
+      "at": "2026-12-17T13:13Z"
+    }
+  ],
+  "clone": "MacBook-Pro-von-Jan.local:/Users/jan/src/ica-roadmap-public",
+  "reviews": [
+    {
+      "commit": "33c64c1b348cbedf12f57d449a632f021d2597f8",
+      "change": "6633ab17c04c3c4d55be78b361ef3797c7f7ff01",
+      "passed": false,
+      "by": "codex-gpt-6.3-astra",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.20/reviews/1.md",
+      "at": "2026-12-17T13:01Z"
+    },
+    {
+      "commit": "4f482481ffd74ec1064ca5fe24a59bf5f6e7abff",
+      "change": "d549a61c3018eee637521e86bc7ab76c9a60be0a",
+      "passed": true,
+      "by": "codex-gpt-6.3-astra",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.20/reviews/2.md",
+      "at": "2026-12-17T13:02Z"
+    },
+    {
+      "commit": "4f482481ffd74ec1064ca5fe24a59bf5f6e7abff",
+      "change": "d549a61c3018eee637521e86bc7ab76c9a60be0a",
+      "passed": false,
+      "by": "claude-opus-5-5",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.20/reviews/3.md",
+      "at": "2026-12-17T13:04Z"
+    },
+    {
+      "commit": "12942fc333587c7cbb6af14eed406f89b59985c4",
+      "change": "5a9e5c1c2d99576e84a8fa28567ee9a20d5ec60b",
+      "passed": true,
+      "by": "codex-gpt-6.3-astra",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.20/reviews/4.md",
+      "at": "2026-12-17T13:06Z"
+    },
+    {
+      "commit": "12942fc333587c7cbb6af14eed406f89b59985c4",
+      "change": "5a9e5c1c2d99576e84a8fa28567ee9a20d5ec60b",
+      "passed": true,
+      "by": "claude-opus-5-5",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.20/reviews/5.md",
+      "at": "2026-12-17T13:06Z"
+    },
+    {
+      "commit": "56d5cc6cf6472b2a41207dd9296f3505fe9fb301",
+      "change": "c3f882a10e2166b3ab8293c4af224957876de88a",
+      "passed": true,
+      "by": "codex-gpt-6.3-astra",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.20/reviews/6.md",
+      "at": "2026-12-17T13:09Z"
+    },
+    {
+      "commit": "56d5cc6cf6472b2a41207dd9296f3505fe9fb301",
+      "change": "c3f882a10e2166b3ab8293c4af224957876de88a",
+      "passed": true,
+      "by": "claude-opus-5-5",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.20/reviews/7.md",
+      "at": "2026-12-17T13:10Z"
+    }
+  ],
+  "promoted": {
+    "commit": "56d5cc6cf6472b2a41207dd9296f3505fe9fb301",
+    "via": "R1.20",
+    "at": "2026-12-17T13:13Z"
+  }
+}

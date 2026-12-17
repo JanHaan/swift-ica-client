@@ -1,0 +1,26 @@
+- 2026-12-17T12:55Z started from 3b7be8a58acd in /Users/jan/src/ica-roadmap-public-r1-20
+- 2026-12-17T12:56Z Verified base including R1.10. Swift entry is EDTChoice.choose. Use a typed pure Rust module and one synthetic table checked by Swift and Rust against identical expected outputs with explicit environment maps. No Linux shell changes.
+- 2026-12-17T12:57Z Plan retains SOCKS fields, encryption checks and account TLS refusal. Swift accepts signed zero for unsigned ports. Rust ticket threshold currently counts scalars vs Swift graphemes, check resolution before closing.
+- 2026-12-17T12:58Z Rust integration test passed on 26 synthetic rows. Baseline maps empty even under ambient disabling switches. Checking Swift and mismatch control.
+- 2026-12-17T12:59Z Correction: original table had 27 cases. Added a 28th combining-mark case and locked unicode-segmentation for Swift Character semantics. Rust filtered test passed.
+- 2026-12-17T13:00Z Both filtered tests rejected plain changed to gateway and passed all 28 restored rows. Swift run with both ambient direct overrides set to 0. No app, spec, register activation or capability change.
+- 2026-12-17T13:01Z review by codex-gpt-6.3-astra: FAILED on 33c64c1b348c, findings /Users/jan/src/ica-roadmap-public/.git/items/R1.20/reviews/1.md
+- 2026-12-17T13:01Z Confirmed Codex delimiter finding with Swift. Match Character-based searches and splitting, including malformed endpoint separators.
+- 2026-12-17T13:01Z markedColon failed only Rust before fix. Both pass 29 after matching Swift grapheme boundaries, reject modified plain and pass restored. Full check.py passed. Fresh second reviews requested.
+- 2026-12-17T13:02Z review by codex-gpt-6.3-astra: passed on 4f482481ffd7, findings /Users/jan/src/ica-roadmap-public/.git/items/R1.20/reviews/2.md
+- 2026-12-17T13:02Z First Claude review also flagged delimiters, addressed in 4f48248. Verified decomposed e + U+0301 in unicode row. Chose locked unicode-segmentation over scalar counts to match the existing Swift rule. Comparison inputs are flattened fields (unique keys), no ICA parser port or product change. Codex re-review passed.
+- 2026-12-17T13:04Z review by claude-opus-5-5: FAILED on 4f482481ffd7, findings /Users/jan/src/ica-roadmap-public/.git/items/R1.20/reviews/3.md
+- 2026-12-17T13:04Z Claude found U+037E canonical semicolon equivalence. Confirmed Swift badAddress, Rust direct before fix. Added canonicalTicket and byte-exact Swift comparison. Locked crate fetch passed in a clean Nix shell.
+- 2026-12-17T13:05Z Both filtered comparisons pass all 30 cases byte for byte, fail the plain control and pass again on restore. check.py passed, reviewed README and roadmap.
+- 2026-12-17T13:06Z review by codex-gpt-6.3-astra: passed on 12942fc33358, findings /Users/jan/src/ica-roadmap-public/.git/items/R1.20/reviews/4.md
+- 2026-12-17T13:06Z review by claude-opus-5-5: passed on 12942fc33358, findings /Users/jan/src/ica-roadmap-public/.git/items/R1.20/reviews/5.md
+- 2026-12-17T13:06Z MANAGER READY reviewed commit 12942fc333587c7cbb6af14eed406f89b59985c4 tree c49251f751d657e4fde0a5c086bc89167b6d0f4e candidate ref refs/process/candidates/r1-20. Claude and fresh Codex passed. Please dispatch NixOS gate, retain log and send exact receipt to Mac. Locked unicode-segmentation requires crates.io.
+- 2026-12-17T13:08Z Manager reported NixOS 12942fc3 tree c49251f7 exit 101 with empty stdout, log ~/.local/state/r1-20-linux.kUXWGpUW/. TLS reset fetching crates index. Host https_proxy works but nix drops it. Retain only https_proxy on NixOS when set, keep lock.
+- 2026-12-17T13:08Z Preserve nonempty lowercase https_proxy on NixOS only, suppress proxied fetch output, unset before offline build/test. Filtered test_platform_gate.py (2 tests) and check.py passed.
+- 2026-12-17T13:09Z review by codex-gpt-6.3-astra: passed on 56d5cc6cf647, findings /Users/jan/src/ica-roadmap-public/.git/items/R1.20/reviews/6.md
+- 2026-12-17T13:10Z review by claude-opus-5-5: passed on 56d5cc6cf647, findings /Users/jan/src/ica-roadmap-public/.git/items/R1.20/reviews/7.md
+- 2026-12-17T13:10Z MANAGER READY reviewed commit 56d5cc6cf6472b2a41207dd9296f3505fe9fb301 tree c833281d63198af6a9356bb05a76becbb0e1a853 candidate ref refs/process/candidates/r1-20. Proxy fix passed both fresh reviews. Real Nix Cargo probe used synthetic lowercase proxy, U+037E bytes verified. Please retry NixOS gate, retain log and send exact receipt.
+- 2026-12-17T13:11Z Manager verified scripts/rust-gate linux exit 0 on pcob0363 for 56d5cc6cf647 tree c833281d63198af6a9356bb05a76becbb0e1a853. Exact receipt saved. Logs /home/jahaan/.local/state/r1-20-nixos.0DSXlzAy/.
+- 2026-12-17T13:13Z gate passed on 56d5cc6cf647, log /Users/jan/src/ica-roadmap-public/.git/items/R1.20/runs/gate-56d5cc6cf647-1.log
+- 2026-12-17T13:13Z promoted to main at 56d5cc6cf647 via R1.20
+- 2026-12-17T13:13Z finished: worktree and branch removed
