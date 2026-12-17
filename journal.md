@@ -1,0 +1,16 @@
+- 2026-12-17T13:22Z started from 64cae042ccea in /Users/jan/src/ica-roadmap-public-hosted-tests
+- 2026-12-17T13:23Z Verified clean brief base and branch. CDMTests:232 packs DOS date within #expect. Move date and adjacent time bit expressions into typed UInt16 locals, preserving all expected fields and comparisons. Named work, no product or register changes.
+- 2026-12-17T13:25Z Swift 6.4.2 build and FILTERED cdmDosTime passed (1 test), check.py passed. Initial detached shell produced no result, relaunched with a new session and retained logs in .scratch/hosted. Manager explicitly opened slot after 7152e33fdfe7. Review merged tree before either push.
+- 2026-12-17T13:26Z merged origin/main; the tree is new and needs its own gate
+- 2026-12-17T13:26Z review by claude-opus-5-5: passed on d1a3c6f7589d, findings /Users/jan/src/ica-roadmap-public/.git/items/hosted-tests/reviews/1.md
+- 2026-12-17T13:27Z review by codex-gpt-6.3-astra: passed on d1a3c6f7589d, findings /Users/jan/src/ica-roadmap-public/.git/items/hosted-tests/reviews/2.md
+- 2026-12-17T13:27Z MANAGER READY both fresh read-only reviews passed for publication. Merged R1.40, pushed refs/process/candidates/hosted-tests and refs/heads/hosted-tests commit d1a3c6f7589dbd466305b6dfe580438b800a8f3c tree 3ef719b256395de3ad04a3d30a871fe15fc3ba90. Please supply trusted NixOS receipt and monitor Actions for this SHA. Token held. Braced SHA in zsh after colon expansion refused first refspec.
+- 2026-12-17T13:27Z Actions run 50063749016 for d1a3c6f7589d started, tracking public job status.
+- 2026-12-17T13:28Z Trusted manager pcob0363 supplied scripts/rust-gate linux exit 0 for d1a3c6f7589d, log hosted-tests-linux.LCKvCM6U, receipt matches tree. Running complete gate.
+- 2026-12-17T13:29Z gate passed on d1a3c6f7589d, log /Users/jan/src/ica-roadmap-public/.git/items/hosted-tests/runs/gate-d1a3c6f7589d-1.log
+- 2026-12-17T13:30Z promoted to main at d1a3c6f7589d via hosted-tests
+- 2026-12-17T13:30Z Full gate passed with 56 Python tests, Rust platform checks, Swift build and 998 + 95 Swift tests. Hosted Linux passed, macOS queued at last confirmed status for 50063749016. Continuing CI verification.
+- 2026-12-17T13:35Z Verified remote main and branch d1a3c6f7589d after promotion. At 13:35Z branch macOS job 154341295525 remains queued, main run 50064324262 pending. Keeping branch until verification.
+- 2026-12-17T13:39Z Manager correction acknowledged. Both item commits match required author and committer, no co-author. No further code pushes. Awaiting Actions macOS before normal finish and branch removal.
+- 2026-12-17T13:40Z MANAGER READY handoff per generation 3 request. Monitor Actions 50063749016 macOS job 154341295525 still queued after Linux success. Original d1a3c6f7589d remains ancestor of local main c0928240222f before finish. Manager plans mapping to 73dac0a9c686b80a097eee6dd8d33526964b2f45. Retiring branch now.
+- 2026-12-17T13:40Z finished: worktree and branch removed

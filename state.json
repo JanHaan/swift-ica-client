@@ -1,0 +1,62 @@
+{
+  "name": "hosted-tests",
+  "kind": "work",
+  "worktree": "/Users/jan/src/ica-roadmap-public-hosted-tests",
+  "branch": "hosted-tests",
+  "base": "64cae042cceaae34c5c8afef43e64c3c7339bf86",
+  "started": "2026-12-17T13:22Z",
+  "reserved": {
+    "decision": [
+      56,
+      65
+    ],
+    "row": [
+      54,
+      63
+    ],
+    "question": [
+      52,
+      61
+    ]
+  },
+  "gates": [
+    {
+      "commit": "d1a3c6f7589dbd466305b6dfe580438b800a8f3c",
+      "tree": "3ef719b256395de3ad04a3d30a871fe15fc3ba90",
+      "passed": true,
+      "commands": [
+        "python3 check.py",
+        "python3 -m unittest discover -s scripts/tests",
+        "python3 scripts/platform_gate.py",
+        "swift build",
+        "swift test"
+      ],
+      "log": "/Users/jan/src/ica-roadmap-public/.git/items/done/hosted-tests/runs/gate-d1a3c6f7589d-1.log",
+      "at": "2026-12-17T13:29Z"
+    }
+  ],
+  "clone": "MacBook-Pro-von-Jan.local:/Users/jan/src/ica-roadmap-public",
+  "reviews": [
+    {
+      "commit": "d1a3c6f7589dbd466305b6dfe580438b800a8f3c",
+      "change": "a6cedd7b5b4df9867ae4460e2b2200175710aff4",
+      "passed": true,
+      "by": "claude-opus-5-5",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/hosted-tests/reviews/1.md",
+      "at": "2026-12-17T13:26Z"
+    },
+    {
+      "commit": "d1a3c6f7589dbd466305b6dfe580438b800a8f3c",
+      "change": "a6cedd7b5b4df9867ae4460e2b2200175710aff4",
+      "passed": true,
+      "by": "codex-gpt-6.3-astra",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/hosted-tests/reviews/2.md",
+      "at": "2026-12-17T13:27Z"
+    }
+  ],
+  "promoted": {
+    "commit": "d1a3c6f7589dbd466305b6dfe580438b800a8f3c",
+    "via": "hosted-tests",
+    "at": "2026-12-17T13:30Z"
+  }
+}
