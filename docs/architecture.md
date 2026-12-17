@@ -4,7 +4,8 @@ This is a historical guide to the Swift implementation at `e2f1b16`.
 The [decision index](legacy-decisions.md) preserves the old numbering.
 The current [specification](../SPEC.md) governs changes. Turn numbers below
 refer to Hubbish session `8bbfcbd1-7dde-4c0d-9001-4838f6ff8157`.
-The reports there describe past observations. They are not fresh test runs.
+The Hubbish transcript and original Mac revision are private sources outside
+this Git history. The reports there describe past observations. They are not fresh test runs.
 
 ## Follow one application launch
 

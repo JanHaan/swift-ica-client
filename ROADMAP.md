@@ -14,7 +14,11 @@ here, a row under `roadmap/register/` or a question under
 cited in this file and under `roadmap/` and nowhere else; `check.py`
 refuses one anywhere else, outside a code span.
 
-The baseline is ICAViewer 0.11.5. The next objectives await maintainer discussion.
+Migrate the Swift protocol core incrementally to Rust. Preserve the native
+Mac experience and develop a Linux frontend alongside it. The first usable
+Linux target is a published app through direct StoreFront on NixOS with
+niri. Keep platform APIs out of the core so Windows remains possible.
+A Windows frontend is outside the current scope.
 
 Releases and version designations are outside every item: each needs the
 maintainer's explicit decision.
@@ -124,3 +128,102 @@ measurement.
 
 The gate is a safety net rather than a verdict: green says a tree passed
 there, and no item claims more.
+
+## R1 — Prove the shared core on both desktops
+
+Use the [architecture guide](docs/architecture.md) and
+[historical decisions](docs/legacy-decisions.md) as evidence. Existing Swift
+behavior is the comparison point. Keep live credentials and captures out
+of fixtures. The items below use synthetic data.
+
+### R1.10 — Establish the cross-platform gate
+
+Status: planned
+Depends on: none
+
+Provide reproducible Rust builds and tests on NixOS and macOS. Run the
+existing Swift gate on the Mac. Verify that machine-specific checks run
+against the same candidate and that a missing host cannot count as a pass.
+Record which direct and gateway routes are actually available on the Linux workstation,
+Mac and Linux lab host without recording private addresses or starting lab VMs.
+Exit evidence: a clean Rust build and test on both platforms, the Mac Swift
+suite, and a negative control for missing or stale platform evidence.
+
+### R1.20 — Compare Rust and Swift launch routing
+
+Status: planned
+Depends on: R1.10
+
+Port the pure connection planning rules in ICAConnectPlan and EDTPolicy.choose,
+including EDTMode parsing. Clear ICA_DIRECT_CGP and ICA_DIRECT_TLS_SOCKS
+for baseline runs and test each override explicitly.
+Use synthetic launch fields and stable outputs for route, framing and
+transport. Keep the Swift implementation available for comparison.
+Exit evidence: both implementations agree on shared direct, gateway,
+raw ICA, CGP, TLS and UDP policy cases, including missing and invalid
+fields. A deliberately changed expectation fails the comparison.
+
+### R1.30 — Exercise Rust from the Mac app
+
+Status: planned
+Depends on: R1.20
+
+Bind the planner to Swift behind a narrow interface with explicit ownership
+and errors. Compare plans without changing the production connection path.
+Exit evidence: a Mac integration test covers repeated calls, invalid input
+and cleanup. The app builds and the existing Swift suite passes.
+
+### R1.40 — Exercise the Linux shell on Wayland
+
+Status: planned
+Depends on: R1.10
+
+Build a native Linux window with a synthetic resource picker and simulated
+session events. Keep window presentation separate from protocol state.
+Exit evidence: on niri, selecting a fixture opens a window, renders a known
+frame, receives keyboard and pointer input and closes cleanly. Automated
+tests cover event ordering and cleanup without a live account.
+
+### R1 gate
+
+Claim when the same revision passes both platform checks, Swift exercises
+the Rust planner, and the Linux shell demonstration is recorded. This
+phase proves integration only.
+
+## R2 — Use one published app on Linux
+
+Live acceptance is a maintainer-run demonstration on the existing internal
+StoreFront deployment and the Mac gateway route. The maintainer selects the
+target, signs in locally and reports the result. Agents use synthetic inputs
+only. No credentials enter project records. If a route or account is
+unavailable, complete offline work and mark the affected item blocked
+until the demonstration can run. Both Mac routes are required.
+
+### R2.10 — Launch through direct StoreFront
+
+Status: planned
+Depends on: R1.30, R1.40
+
+Implement direct sign-in, enumeration and launch in Rust. Exercise the
+same core from both frontends. Preserve the existing Mac gateway route.
+Exit evidence: synthetic sign-in and failure tests pass on both platforms.
+A direct store lists resources and returns a launch plan on the Linux workstation
+without exposing credentials or tickets in diagnostics.
+
+### R2.20 — Complete an interactive session
+
+Status: planned
+Depends on: R2.10
+
+Connect to the selected application, negotiate the required channels,
+render the remote image and forward input. Exercise the Swift and Rust
+paths against equivalent synthetic inputs before switching Mac behavior.
+Exit evidence: on the Linux workstation a user opens a published application, types,
+clicks, sees the resulting screen updates and disconnects cleanly.
+Record the route, negotiated features and limitations without session data.
+
+### R2 gate
+
+Claim after the direct Linux workflow succeeds and the Mac regression run
+confirms existing direct and gateway behavior on both routes.
+Record missing coverage explicitly and leave the gate open until verified.
