@@ -1,5 +1,6 @@
 //! Pure planning from flattened, case-sensitive ICA fields and caller-supplied
 //! switches. Plans can contain credentials and tickets, so avoid Debug on them.
+//! Swift and the locked segmentation crate may differ on newly assigned Unicode characters.
 use std::collections::HashMap;
 use unicode_segmentation::UnicodeSegmentation;
 
@@ -114,7 +115,8 @@ fn ticket(address: &str) -> bool {
     let mut count = 0;
     for g in address.graphemes(true) {
         match g {
-            ";" | " " => return true,
+            // Swift compares U+037E (Greek question mark) as a semicolon.
+            ";" | "\u{037e}" | " " => return true,
             "." | ":" => bare = false,
             _ => {}
         }
