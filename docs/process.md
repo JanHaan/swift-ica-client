@@ -123,16 +123,21 @@ the gate tests is the tree that says the item is complete.
 
 ## The gate
 
-The gate is `process.toml`'s `gate.commands`, read from the candidate's
-own tree and run in order in its worktree on a clean head: a change that
-adds a check is held to that check, and no file outside the tree can
-alter the gate. It is the complete check: the
-product's build, its whole test suite, its lints, `check.py` and the
-script tests. CI runs the same commands, and a check that exists only in
-CI or only locally is a defect of the gate. The commands are the same
-there, the interpreter need not be: the workflow runs the oldest Python
-the tools support and a pinned environment may give a newer one, so a
-local pass does not show the other.
+The candidate's `process.toml` defines the complete gate. Its commands
+run in order on a clean head, including any check the change itself adds.
+They cover the product build, tests, lints, `check.py` and script tests.
+
+Every new candidate tree needs a trusted NixOS worker's Rust result in
+`.scratch/linux.pass` (D-6). The [handoff](../README.md#cross-platform-gate)
+uses an unsigned record. The gate checks platform, tree and outcome.
+The operator verifies the source. The Mac runs its own Rust check and
+the Swift build and suite. For batches use the merged tree and its worktree.
+
+CI runs the same checks with hosted Linux supplying the Rust result
+through a prerequisite job. The workflow adds `--hosted` to the platform
+command to consume `.scratch/hosted.pass`. Only the NixOS record qualifies
+for promotion. CI also runs the oldest supported Python, which may differ
+from a developer's pinned interpreter.
 
 A pass is evidence about one tree (D-1). `item.py gate` records the head's
 tree hash with the result and the log's path; a tree that already passed

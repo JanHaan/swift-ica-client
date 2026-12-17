@@ -117,7 +117,7 @@ For a clean local Rust build and test of the committed tree, run
 For promotion, check out the reviewed candidate on a trusted NixOS
 worker and run `scripts/rust-gate linux > linux.pass 2> linux.log`
 with both files outside the checkout (use absolute paths). Keep the
-log and transfer the successful command's single stdout line unchanged
+log and transfer the successful command's single stdout line unchanged (including its final LF)
 to `.scratch/linux.pass` in the Mac worktree. Create that directory with
 `mkdir -p .scratch`. The record relies on trusted transport and operator
 identity. It has no signature. Compare the tree with

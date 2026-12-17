@@ -149,8 +149,8 @@ Mac and Linux lab host without recording private addresses or starting lab VMs.
 Exit evidence: a clean Rust build and test on both platforms, the Mac Swift
 suite, and a negative control for missing or stale platform evidence.
 
-Done: The locked Rust smoke crate builds and tests from a fresh export on
-NixOS and macOS. The Mac gate requires the Linux result for its own tree
+Done: The gate requires a clean build and test of the locked Rust smoke
+crate on NixOS and macOS. The Mac gate requires the Linux result for its own tree
 and runs Swift build and test. scripts/tests/test_platform_gate.py rejects
 missing, failed, wrong-platform and stale results. README.md covers the
 handoff without SSH access. The [route inventory](roadmap/inputs/routes-2026-12-17.md)
