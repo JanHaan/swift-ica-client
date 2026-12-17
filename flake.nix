@@ -12,6 +12,13 @@
       # here, so that a developer, an agent and CI build with the same one.
       devShells = each (pkgs: {
         default = pkgs.mkShell { packages = [ pkgs.python3 pkgs.git pkgs.cargo pkgs.rustc ]; };
+      } // pkgs.lib.optionalAttrs pkgs.stdenv.isLinux {
+        wayland = pkgs.mkShell {
+          packages = [
+            pkgs.gobject-introspection pkgs.gtk4
+            (pkgs.python3.withPackages (p: [ p.pygobject3 p.pycairo ]))
+          ];
+        };
       });
     };
 }

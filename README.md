@@ -173,6 +173,19 @@ CITRIX_DOMAIN=...           # optional
 `.session/` holds cookies, launch files and captures. It is git-ignored and must never be shared:
 it contains session tickets and screen content.
 
+## Offline Wayland demo
+
+On Linux with a Wayland compositor, run
+`nix develop .#wayland -c python3 linux/shell.py` from the repository root.
+Choose **Open colour bars** with Space or a click. A second window replaces
+the picker. Check for blue on the left and amber on the right, press a
+letter and click the bars. The counters should each read one. Escape or
+the window close button exits. The terminal prints event names only.
+The demo uses synthetic data and needs no account or running server.
+
+Run `python3 -m unittest discover -s scripts/tests -p test_linux_shell.py`
+to check ordering and teardown without GTK or a display.
+
 ## Layout
 
 | Path | Contents |
