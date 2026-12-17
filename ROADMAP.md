@@ -153,7 +153,8 @@ Done: The gate requires a clean build and test of the locked Rust smoke
 crate on NixOS and macOS. The Mac gate requires the Linux result for its own tree
 and runs Swift build and test. scripts/tests/test_platform_gate.py rejects
 missing, failed, wrong-platform and stale results. README.md covers the
-handoff without SSH access. The [route inventory](roadmap/inputs/routes-2026-12-17.md)
+handoff without SSH access. The process guide avoids product links that
+broke fixture validation. The [route inventory](roadmap/inputs/routes-2026-12-17.md)
 separates unavailable and unverified paths.
 
 ### R1.20 — Compare Rust and Swift launch routing
