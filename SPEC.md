@@ -18,5 +18,5 @@ twice.
 [0020] In the offline Wayland demo, selecting the colour bars resource
 opens a window and delivers one synthetic blue and amber frame. The
 session counts key presses and pointer clicks after delivery. Closing
-discards the frame and ends input. See `test_event_order` and
-`test_cleanup` in `scripts/tests/test_linux_shell.py`.
+discards the frame and ends input. See `test_event_order`,
+`test_cleanup` and `test_idle_source_ownership` in `scripts/tests/test_linux_shell.py`.
