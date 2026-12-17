@@ -41,3 +41,70 @@ class PlatformGateTests(unittest.TestCase):
             self.assertEqual(run("--hosted").returncode, 0)
             worker.write_text('#!/bin/sh\necho "rust mac stale passed"\n')
             self.assertIn("invalid mac evidence", run().stderr)
+
+    def test_worker_limits_https_proxy_to_linux_fetch(self):
+        import os
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            subprocess.run(["git", "init", "-q"], cwd=root, check=True)
+            subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid",
+                            "commit", "-qm", "candidate", "--allow-empty"], cwd=root, check=True)
+
+            def stub(name, body):
+                path = root / name
+                path.write_text("#!/bin/sh\nset -eu\n" + body)
+                path.chmod(0o755)
+
+            stub("grep", "exit 0")
+            stub("rustc", 'test -z "${https_proxy:-}"')
+            stub("nix", """
+                keep=no
+                while [ "$1" != -c ]; do
+                    case "$1" in
+                        --keep)
+                            shift
+                            case "$1" in
+                                HOME|TMPDIR) ;;
+                                https_proxy) keep=yes ;;
+                                *) exit 2 ;;
+                            esac ;;
+                        *sentinel*) exit 3 ;;
+                    esac
+                    shift
+                done
+                shift
+                if [ "$keep" = no ]; then unset https_proxy; fi
+                exec "$@"
+            """)
+            stub("cargo", """
+                if [ "$1" = fetch ]; then
+                    echo "$https_proxy" >&2
+                    echo "$https_proxy"
+                    test "$https_proxy" = sentinel || exit 4
+                    touch fetched
+                else
+                    test -z "${https_proxy:-}"
+                    if [ "$EXPECT_FETCH" = yes ]; then
+                        test -f fetched && test "$CARGO_NET_OFFLINE" = true || exit 5
+                    else
+                        test ! -f fetched
+                    fi
+                fi
+            """)
+            for lane, proxy in (("linux", "sentinel"), ("linux", ""), ("hosted", "sentinel"),
+                                ("mac", "sentinel"), ("linux", "sentinel-fail")):
+                with self.subTest(lane=lane, proxy=proxy):
+                    stub("uname", "echo Darwin" if lane == "mac" else "echo Linux")
+                    env = dict(os.environ, PATH=f"{root}:{os.environ['PATH']}", https_proxy=proxy,
+                               EXPECT_FETCH="yes" if lane == "linux" and proxy else "no")
+                    result = subprocess.run([SCRIPT.with_name("rust-gate"), lane], cwd=root,
+                                            env=env, text=True, capture_output=True)
+                    self.assertNotIn("sentinel", result.stdout + result.stderr)
+                    if proxy == "sentinel-fail":
+                        self.assertNotEqual(result.returncode, 0)
+                        self.assertEqual(result.stdout, "")
+                        self.assertIn("fetch via HTTPS proxy failed", result.stderr)
+                    else:
+                        self.assertEqual(result.returncode, 0, result.stderr)
+                        self.assertIn(f"rust {lane} ", result.stdout)
