@@ -183,7 +183,7 @@ and cleanup. The app builds and the existing Swift suite passes.
 
 ### R1.40 — Exercise the Linux shell on Wayland
 
-Status: planned
+Status: active
 Depends on: R1.10
 
 Build a native Linux window with a synthetic resource picker and simulated
