@@ -1,0 +1,29 @@
+# name|fields|explicit switches|route peer wire framing encryption requested effective target
+missing|||missingAddress
+empty|Address=||missingAddress
+bad|Address=:443||badAddress
+orphan|Address=;STA;example||badAddress
+bare|Address=abcdefghijklmnopqrstuvwx||badAddress
+short|Address=abcdefghijklmnopqrstuvw||direct abcdefghijklmnopqrstuvw:1494 tcp raw basic off off -
+rc5|EncryptionLevelSession=EncRC5-0||unsupportedEncryption
+suffix|Address=vda,EncryptionLevelSession=custom-128||unsupportedEncryption
+ignore|Address=vda,EncryptionLevelSession=SecureICA|ICA_IGNORE_ENCRYPTION_LEVEL=1|direct vda:1494 tcp raw secure off off -
+plain|Address=vda:1500,HDXoverUDP=On||direct vda:1500 tcp raw basic on off -
+fallback|Address=vda:65536,SSLEnable=invalid,CGPAddress=,HDXoverUDP=yes||direct vda:1494 tcp raw basic off off -
+cgp|Address=192.0.2.1:1500,CGPAddress=other:2600,HDXoverUDP= PreF ,UDPCGPPort=*:2700||direct 192.0.2.1:2600 tcp cgp basic preferred preferred 192.0.2.1:2700/-/192.0.2.1
+disable|Address=192.0.2.1:1500,CGPAddress=other:2600,HDXoverUDP=PreF|ICA_DIRECT_CGP=0|direct 192.0.2.1:1500 tcp raw basic preferred off -
+udp|Address=vda,CGPSecurityTicket=YES,HDXoverUDP=ON,UDPCGPPort=192.0.2.7:4000||direct vda:2598 tcp cgp basic on on 192.0.2.7:4000/-/192.0.2.7
+invalidUDP|Address=vda,CGPAddress=*:bad,UDPCGPPort=bad:99999,HDXoverUDP=Preferred|ICA_EDT=1,ICA_EDT_PORT=oops|direct vda:2598 tcp cgp basic preferred preferred vda:2598/-/-
+ipv6|Address=[2001:db8::1]:4000,CGPAddress=*,HDXoverUDP=On||direct 2001:db8::1:2598 tcp cgp basic on off -
+bareIPv6|Address=2001:db8::1||direct 2001:db8::1:1494 tcp raw basic off off -
+udpIPv6|Address=vda,CGPAddress=*,UDPCGPPort=[::1]:80|ICA_EDT=on|direct vda:2598 tcp cgp basic on off -
+tls|Address=vda:1555,SSLEnable=1,SSLProxyHost=cert:444,Username=user,ClearPassword=fake||direct cert:444 tls socks=vda:1555/user/fake basic off off -
+noSocks|Address=vda:1555,SSLEnable=1,SSLProxyHost=cert:444|ICA_DIRECT_TLS_SOCKS=0|direct cert:444 tls raw basic off off -
+tlsDefault|Address=vda,SSLEnable=true||direct vda:443 tls socks=vda:1494/-/- basic off off -
+dtls|Address=192.0.2.2,SSLEnable=On,SSLProxyHost=cert:444,CGPAddress=*,UDPCGPPort=other:3000,HDXoverUDP=on||direct cert:444 tls cgp basic on on cert:444/cert/192.0.2.2
+override|Address=vda,SSLEnable=On,CGPAddress=*|ICA_EDT=pref,ICA_EDT_PORT=555|direct vda:443 tls cgp basic preferred preferred vda:555/vda/-
+off|Address=vda,CGPAddress=*,HDXoverUDP=on|ICA_EDT=NO|direct vda:2598 tcp cgp basic off off -
+gateway|Address=;STA;demo,SSLProxyHost=gw,CGPSecurityTicket=on,HDXoverUDP=On|ICA_DIRECT_CGP=0|gateway gw:443 tls ticket=;STA;demo basic on off -
+gatewayHost|Address=vda,SSLProxyHost=gw,SSLEnable=on,CGPSecurityTicket=on||gateway gw:443 tls ticket=vda basic off off -
+gatewayRaw|Address=;STA;demo:1555,SSLProxyHost=gw:8443,SSLEnable=on|ICA_DIRECT_TLS_SOCKS=0|gateway gw:8443 tls socks=;STA;demo:1555/-/- basic off off -
+unicode|Address=abcdefghijklmnopqrstuvé||direct abcdefghijklmnopqrstuvé:1494 tcp raw basic off off -
