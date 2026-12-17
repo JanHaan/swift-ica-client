@@ -1,0 +1,62 @@
+{
+  "name": "R1.40",
+  "kind": "item",
+  "worktree": "/Users/jan/src/ica-roadmap-public-r1-40",
+  "branch": "r1-40",
+  "base": "3b7be8a58acd4b3082266a229547195e473f5391",
+  "started": "2026-12-17T12:55Z",
+  "reserved": {
+    "decision": [
+      26,
+      35
+    ],
+    "row": [
+      24,
+      33
+    ],
+    "question": [
+      22,
+      31
+    ]
+  },
+  "gates": [
+    {
+      "commit": "7152e33fdfe73bfb20163f11ba332e2331b8e76e",
+      "tree": "e36023ae99a8ff5ebae3deeb4f5ae5a12d3aaedc",
+      "passed": true,
+      "commands": [
+        "python3 check.py",
+        "python3 -m unittest discover -s scripts/tests",
+        "python3 scripts/platform_gate.py",
+        "swift build",
+        "swift test"
+      ],
+      "log": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.40/runs/gate-7152e33fdfe7-1.log",
+      "at": "2026-12-17T13:25Z"
+    }
+  ],
+  "clone": "MacBook-Pro-von-Jan.local:/Users/jan/src/ica-roadmap-public",
+  "reviews": [
+    {
+      "commit": "3129fae3e8975ebfc0ff62bd0232a0896d39beed",
+      "change": "716c58da5990867b3c6cbd82cb93796ec5d906d7",
+      "passed": true,
+      "by": "claude-opus-5-5-medium",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.40/reviews/1.md",
+      "at": "2026-12-17T13:04Z"
+    },
+    {
+      "commit": "7152e33fdfe73bfb20163f11ba332e2331b8e76e",
+      "change": "716c58da5990867b3c6cbd82cb93796ec5d906d7",
+      "passed": true,
+      "by": "claude-opus-5-5-medium",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.40/reviews/2.md",
+      "at": "2026-12-17T13:21Z"
+    }
+  ],
+  "promoted": {
+    "commit": "7152e33fdfe73bfb20163f11ba332e2331b8e76e",
+    "via": "R1.40",
+    "at": "2026-12-17T13:25Z"
+  }
+}
