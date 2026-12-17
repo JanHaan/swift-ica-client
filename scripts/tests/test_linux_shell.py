@@ -1,6 +1,7 @@
 import unittest
+from unittest.mock import Mock
 
-from linux.session import Event, Session
+from linux.session import Event, FrameDelivery, Session
 
 
 class LinuxShellTests(unittest.TestCase):
@@ -25,3 +26,21 @@ class LinuxShellTests(unittest.TestCase):
                 self.assertFalse(session.selected)
                 self.assertIsNone(session.frame)
                 self.assertEqual((session.keys, session.clicks), (0, 0))
+
+    def test_idle_source_ownership(self):
+        for close_first in (True, False):
+            with self.subTest(close_first=close_first):
+                loop, deliver = Mock(), Mock()
+                loop.idle_add.return_value = 17
+                pending = FrameDelivery(loop, deliver)
+                callback, = loop.idle_add.call_args.args
+                if close_first:
+                    pending.cancel()
+                self.assertIs(callback(), False)
+                pending.cancel()
+                if close_first:
+                    loop.source_remove.assert_called_once_with(17)
+                    deliver.assert_not_called()
+                else:
+                    loop.source_remove.assert_not_called()
+                    deliver.assert_called_once_with()

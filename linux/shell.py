@@ -3,7 +3,7 @@
 import os
 import sys
 
-from session import Event, Session
+from session import Event, FrameDelivery, Session
 
 os.environ["GDK_BACKEND"] = "wayland"
 import gi
@@ -58,13 +58,12 @@ class Shell(Gtk.Application):
         window.connect("close-request", self.close_session)
         window.present()
         picker.destroy()
-        self.pending = GLib.idle_add(self.deliver_frame)
+        self.pending = FrameDelivery(GLib, self.deliver_frame)
 
     def deliver_frame(self):
         self.pending = None
         if self.emit_event(Event.FRAME):
             self.canvas.queue_draw()
-        return GLib.SOURCE_REMOVE
 
     def draw(self, area, context, width, height):
         if self.session.frame is None:
@@ -78,7 +77,7 @@ class Shell(Gtk.Application):
 
     def key(self, controller, keyval, code, modifiers):
         if keyval == Gdk.KEY_Escape:
-            self.get_active_window().close()
+            controller.get_widget().close()
         elif self.emit_event(Event.KEY):
             self.update_status()
         return True
@@ -94,7 +93,7 @@ class Shell(Gtk.Application):
 
     def close_session(self, window):
         if self.pending is not None:
-            GLib.source_remove(self.pending)
+            self.pending.cancel()
             self.pending = None
         self.emit_event(Event.CLOSE)
         return False  # Let GTK destroy the last window.
