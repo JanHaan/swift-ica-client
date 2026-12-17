@@ -2,3 +2,12 @@
 2026-12-17T13:14Z R1.20 promoted 56d5cc6c, main and gate note verified, released hosted-swift and requested R1.30 start.
 2026-12-17T13:15Z R1.20 report checked with independent Mac gate log and NixOS logs, keychain skipped. Hosted CI pending.
 2026-12-17T13:16Z Verified R1.30 start and dispatched in dedicated worktree. Verified hosted-swift 64cae042 Linux gate, sent receipt.
+2026-12-17T13:20Z Verified hosted-swift promotion 64cae042 against both platform logs and note, released R1.40. GitHub run 50062224384 pending.
+2026-12-17T13:22Z Hosted branch run 50059934858 failed macOS, requested independent log diagnosis.
+2026-12-17T13:23Z Verified hosted swift build success, CDMTests.swift:232 macro type-check failure before tests. Routed fresh hosted-tests work.
+2026-12-17T13:23Z Verified hosted-swift report and followup start. hosted-tests dispatched.
+2026-12-17T13:26Z Verified R1.40 7152e33f promoted, gate note and both platform logs match, released hosted-tests.
+2026-12-17T13:26Z Verified R1.40 done report including isolated niri evidence, SR-24. Hosted run 50062224384 cancelled, 50063392406 pending.
+2026-12-17T13:31Z Verified hosted-tests promotion d1a3c6f7 and gate logs, R1.30 slot released. Monitor hosted 50063749016.
+2026-12-17T13:37Z R1.30 and R1 claim verified at c0928240. Same platform tree, integration passed separately, Keychain skipped.
+2026-12-17T13:38Z R1.30 done report verified and agent archived. Handoff at R1 phase boundary.
