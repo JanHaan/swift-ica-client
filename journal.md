@@ -1,0 +1,18 @@
+- 2026-12-17T13:02Z started from 3b7be8a58acd in /Users/jan/src/ica-roadmap-public-hosted-swift
+- 2026-12-17T13:03Z Actions 50057639587 and 50052792501 both time out type checking GDTWire.swift:67 and ThinwireEngine.swift:410. Split expressions only and pin byte interpretation. Local Swift 6.4.2.
+- 2026-12-17T13:05Z Preserved complete-word stride and truncation, changed the inner reduce to byte shifts and split type 3 RGB components after the existing length guard. Added tests for prefix/tail and a cached indexed BITBLT. No capability, decision, register activation or roadmap change. check.py passed. Initial build process interrupted before test execution, restarted detached.
+- 2026-12-17T13:05Z Local Swift 6.4.2 swift build and swift test --filter "wordsIgnoreIncompleteTailAndRespectPrefix|lineHasHeaderWordsTotalAndCappedHex|thinwireCachedRGBPalette" passed (3 FILTERED). Review first for Actions, then review merged tree after R1.20.
+- 2026-12-17T13:06Z review by Claude: passed on 5f13b14b54b1, findings /Users/jan/src/ica-roadmap-public/.git/items/hosted-swift/reviews/1.md
+- 2026-12-17T13:06Z review by Codex: passed on 5f13b14b54b1, findings /Users/jan/src/ica-roadmap-public/.git/items/hosted-swift/reviews/2.md
+- 2026-12-17T13:07Z Claude Opus 5.5 and fresh Codex GPT-6.3 Astra (both medium, read-only) passed 5f13b14. Transcribed verdicts and pushed reviewed hosted-swift branch for CI. Waiting for R1.20 promotion and manager authorization before taking token.
+- 2026-12-17T13:14Z merged origin/main; the tree is new and needs its own gate
+- 2026-12-17T13:14Z Manager opened slot after R1.20 56d5cc6cf647. merge-main clean, check.py passes, same four-file delta. Fresh reviews requested on merged 64cae042ccea.
+- 2026-12-17T13:15Z review by Claude: passed on 64cae042ccea, findings /Users/jan/src/ica-roadmap-public/.git/items/hosted-swift/reviews/3.md
+- 2026-12-17T13:15Z review by Codex: passed on 64cae042ccea, findings /Users/jan/src/ica-roadmap-public/.git/items/hosted-swift/reviews/4.md
+- 2026-12-17T13:15Z MANAGER READY reviewed commit 64cae042cceaae34c5c8afef43e64c3c7339bf86 tree 540a04a039e28242ecf2a1a60521269b6b58cd62 ref refs/process/candidates/hosted-swift. Claude and fresh Codex passed merged candidate. Please dispatch trusted NixOS gate and send receipt, retaining log.
+- 2026-12-17T13:16Z Manager verified scripts/rust-gate linux exit 0 on pcob0363 for 64cae042ccea. Tree 540a04a039e28242ecf2a1a60521269b6b58cd62 matched. Log retained at /home/jahaan/.local/state/hosted-swift-linux.WZflvquA/.
+- 2026-12-17T13:18Z gate passed on 64cae042ccea, log /Users/jan/src/ica-roadmap-public/.git/items/hosted-swift/runs/gate-64cae042ccea-1.log
+- 2026-12-17T13:19Z promoted to main at 64cae042ccea via hosted-swift
+- 2026-12-17T13:21Z Actions 50059934858 swift build passed (140.69s). swift test failed compiling an existing #expect in Tests/ICAKitTests/CDMTests.swift:232:71. Filing SR-34 per brief. Manager please arrange follow-up gate slot for defect record or take row into follow-up.
+- 2026-12-17T13:22Z Manager assigned CDMTests compiler failure to hosted-tests. SR-34 draft d145b62 reviewed and preserved only in local /Users/jan/src/ica-roadmap-public/.git/hosted-swift-drafts/SR-34.patch outside item state. No second publication or token. Restored promoted 64cae042ccea for finish.
+- 2026-12-17T13:22Z finished: worktree and branch removed

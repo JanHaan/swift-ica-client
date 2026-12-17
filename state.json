@@ -1,0 +1,78 @@
+{
+  "name": "hosted-swift",
+  "kind": "work",
+  "worktree": "/Users/jan/src/ica-roadmap-public-hosted-swift",
+  "branch": "hosted-swift",
+  "base": "3b7be8a58acd4b3082266a229547195e473f5391",
+  "started": "2026-12-17T13:02Z",
+  "reserved": {
+    "decision": [
+      36,
+      45
+    ],
+    "row": [
+      34,
+      43
+    ],
+    "question": [
+      32,
+      41
+    ]
+  },
+  "gates": [
+    {
+      "commit": "64cae042cceaae34c5c8afef43e64c3c7339bf86",
+      "tree": "540a04a039e28242ecf2a1a60521269b6b58cd62",
+      "passed": true,
+      "commands": [
+        "python3 check.py",
+        "python3 -m unittest discover -s scripts/tests",
+        "python3 scripts/platform_gate.py",
+        "swift build",
+        "swift test"
+      ],
+      "log": "/Users/jan/src/ica-roadmap-public/.git/items/done/hosted-swift/runs/gate-64cae042ccea-1.log",
+      "at": "2026-12-17T13:18Z"
+    }
+  ],
+  "clone": "MacBook-Pro-von-Jan.local:/Users/jan/src/ica-roadmap-public",
+  "reviews": [
+    {
+      "commit": "5f13b14b54b1717ac2e0e30e69b08ce4816d4199",
+      "change": "65a2e6a88b9f546124eaf2e80ac9d412b2eb4769",
+      "passed": true,
+      "by": "Claude",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/hosted-swift/reviews/1.md",
+      "at": "2026-12-17T13:06Z"
+    },
+    {
+      "commit": "5f13b14b54b1717ac2e0e30e69b08ce4816d4199",
+      "change": "65a2e6a88b9f546124eaf2e80ac9d412b2eb4769",
+      "passed": true,
+      "by": "Codex",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/hosted-swift/reviews/2.md",
+      "at": "2026-12-17T13:06Z"
+    },
+    {
+      "commit": "64cae042cceaae34c5c8afef43e64c3c7339bf86",
+      "change": "65a2e6a88b9f546124eaf2e80ac9d412b2eb4769",
+      "passed": true,
+      "by": "Claude",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/hosted-swift/reviews/3.md",
+      "at": "2026-12-17T13:15Z"
+    },
+    {
+      "commit": "64cae042cceaae34c5c8afef43e64c3c7339bf86",
+      "change": "65a2e6a88b9f546124eaf2e80ac9d412b2eb4769",
+      "passed": true,
+      "by": "Codex",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/hosted-swift/reviews/4.md",
+      "at": "2026-12-17T13:15Z"
+    }
+  ],
+  "promoted": {
+    "commit": "64cae042cceaae34c5c8afef43e64c3c7339bf86",
+    "via": "hosted-swift",
+    "at": "2026-12-17T13:19Z"
+  }
+}
