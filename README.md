@@ -116,6 +116,12 @@ count ticket characters like Swift even when they contain combining marks.
 For a clean local Rust build and test of the committed tree, run
 `scripts/rust-gate mac` on macOS or `scripts/rust-gate linux` on NixOS.
 
+The Mac worker also builds a temporary Rust library and runs
+`rustPlannerIntegration` against it in the exported source tree. Swift
+owns both buffers and compares Rust results byte for byte with ICAKit.
+Only the test loads the library. Ordinary `swift test` skips this check
+without the worker's `ICA_TEST_PLANNER` path.
+
 Compare routing with `swift test --filter sharedLaunchRouting` on macOS
 and `cargo test --locked --manifest-path rust/Cargo.toml --test launch`
 in the Nix shell. Both check `rust/tests/launch.txt`. Each row supplies

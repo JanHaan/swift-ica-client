@@ -44,6 +44,17 @@ tar -xf "$tmp/source.tar" -C "$tmp/src"
             cargo -V
             cargo build --locked --manifest-path rust/Cargo.toml
             cargo test --locked --manifest-path rust/Cargo.toml
-        '
+            if [ "$1" = mac ]; then
+                cargo build --locked --manifest-path rust/Cargo.toml --example planner
+            fi
+        ' sh "$lane"
+    if [ "$lane" = mac ]; then
+        export ICA_TEST_PLANNER="$PWD/target/debug/examples/libplanner.dylib"
+        swift test --filter rustPlannerIntegration
+        test -f "$ICA_TEST_PLANNER.exercised" || {
+            echo "Swift did not exercise the Rust planner" >&2
+            exit 1
+        }
+    fi
 ) >&2
 printf 'rust %s %s passed\n' "$1" "$tree"

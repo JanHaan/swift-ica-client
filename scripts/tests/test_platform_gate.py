@@ -77,6 +77,13 @@ class PlatformGateTests(unittest.TestCase):
                 if [ "$keep" = no ]; then unset https_proxy; fi
                 exec "$@"
             """)
+            stub("swift", """
+                test "$*" = "test --filter rustPlannerIntegration"
+                if [ -z "${SKIP_TEST:-}" ]; then
+                    mkdir -p "$(dirname "$ICA_TEST_PLANNER")"
+                    touch "$ICA_TEST_PLANNER.exercised"
+                fi
+            """)
             stub("cargo", """
                 if [ "$1" = fetch ]; then
                     echo "$https_proxy" >&2
@@ -108,3 +115,10 @@ class PlatformGateTests(unittest.TestCase):
                     else:
                         self.assertEqual(result.returncode, 0, result.stderr)
                         self.assertIn(f"rust {lane} ", result.stdout)
+                    if lane == "mac":
+                        skipped = subprocess.run([SCRIPT.with_name("rust-gate"), lane], cwd=root,
+                                                 env=dict(env, SKIP_TEST="yes"), text=True,
+                                                 capture_output=True)
+                        self.assertNotEqual(skipped.returncode, 0)
+                        self.assertEqual(skipped.stdout, "")
+                        self.assertIn("did not exercise", skipped.stderr)

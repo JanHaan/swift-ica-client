@@ -5,3 +5,7 @@ publish = false
 
 [dependencies]
 unicode-segmentation = "1"
+
+[[example]]
+name = "planner"
+crate-type = ["cdylib"]
