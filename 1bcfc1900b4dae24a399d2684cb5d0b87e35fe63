@@ -1,0 +1,4 @@
+Gate: passed on tree 0b58dd6247e6408bc64edfd7ca62088c9de8e782 at 2026-12-17T14:03Z
+Commands: python3 check.py; python3 -m unittest discover -s scripts/tests; python3 scripts/platform_gate.py; swift build; swift test
+Candidate: hosted-clipboard (hosted-clipboard)
+Review: hosted-clipboard passed by claude at 2026-12-17T13:59Z
