@@ -11,4 +11,5 @@ A decision is a rule that was a choice: what was chosen, the alternative, and wh
 | [D-4](decisions/D-4.md) | An identity in a code span is a spelling, not a citation | yes |
 | [D-5](decisions/D-5.md) | State shared between clones is refs on the remote | yes |
 | [D-6](decisions/D-6.md) | Run both Rust builds from the candidate tree | yes |
+| [D-26](decisions/D-26.md) | Keep the Wayland fixture independent of the protocol | yes |
 | [D-46](decisions/D-46.md) | Keep the Rust planner comparison test-only | yes |

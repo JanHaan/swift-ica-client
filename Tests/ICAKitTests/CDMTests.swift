@@ -229,8 +229,10 @@ private struct FindReply {
         let utc = TimeZone(identifier: "UTC")!
         let date = Date(timeIntervalSince1970: 1_700_000_000)  // 2023-11-14 22:13:20 UTC
         let stamp = CDMDosTime(date, timeZone: utc)
-        #expect(stamp.date == UInt16(2023 - 1980) << 9 | 11 << 5 | 14)
-        #expect(stamp.time == 22 << 11 | 13 << 5 | 10)
+        let expectedDate: UInt16 = ((2023 - 1980) << 9) | (11 << 5) | 14
+        let expectedTime: UInt16 = (22 << 11) | (13 << 5) | 10
+        #expect(stamp.date == expectedDate)
+        #expect(stamp.time == expectedTime)
         #expect(stamp.date(timeZone: utc) == date)
         #expect(CDMDosTime(Date(timeIntervalSince1970: 0), timeZone: utc) == CDMDosTime(date: 1 << 5 | 1, time: 0))
         #expect(CDMDosTime(date: 0, time: 0).date(timeZone: utc) == nil)

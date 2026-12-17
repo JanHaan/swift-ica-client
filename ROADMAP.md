@@ -199,7 +199,7 @@ connections still use Swift.
 
 ### R1.40 — Exercise the Linux shell on Wayland
 
-Status: planned
+Status: complete
 Depends on: R1.10
 
 Build a native Linux window with a synthetic resource picker and simulated
@@ -208,7 +208,17 @@ Exit evidence: on niri, selecting a fixture opens a window, renders a known
 frame, receives keyboard and pointer input and closes cleanly. Automated
 tests cover event ordering and cleanup without a live account.
 
+Done: The offline GTK picker and simulated session live in `linux/`.
+On isolated niri at 896a791, Space opened the window. Pixels (190,500)
+and (536,500) matched #184070 and #f8b030. A letter, click and Escape
+produced KEY POINTER CLOSE after SELECT FRAME DRAW and exited 0.
+`scripts/tests/test_linux_shell.py` checks ordering, teardown and idle
+callback cancellation. Escape targets its own window. The README
+explains redraws and repeated keys.
+
 ### R1 gate
+
+Claimed: 2026-12-17
 
 Claim when the same revision passes both platform checks, Swift exercises
 the Rust planner, and the Linux shell demonstration is recorded. This

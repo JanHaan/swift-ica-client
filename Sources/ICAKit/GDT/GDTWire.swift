@@ -65,7 +65,12 @@ public enum GDTHexLog {
     public static func words(_ bytes: [UInt8], size: Int, count: Int = 16) -> [UInt32] {
         let head = Array(bytes.prefix(count))
         return stride(from: 0, to: head.count - size + 1, by: size).map { at in
-            (0..<size).reduce(UInt32(0)) { $0 | UInt32(head[at + $1]) << (8 * UInt32($1)) }
+            var word: UInt32 = 0
+            for offset in 0..<size {
+                let byte = UInt32(head[at + offset])
+                word |= byte << (8 * offset)
+            }
+            return word
         }
     }
 

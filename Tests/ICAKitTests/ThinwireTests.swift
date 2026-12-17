@@ -387,6 +387,24 @@ private func thinwireRun(_ chunks: [[UInt8]]) -> (pixels: [UInt32], outputs: Int
     #expect(Array(rgba[12..<16]) == [0x12, 0x34, 0x56, 255])
 }
 
+@Test func thinwireCachedRGBPalette() throws {
+    let sink = ThinwireTestSink()
+    let engine = thinwireEngine(sink)
+    var b = ThinwireStreamBuilder()
+    b.initCommand(width: 32, height: 32)
+    b.cacheObject([3, 1, 0x12, 0x34, 0x56, 0xFE, 0xDC, 0xBA]) // two RGB entries
+    b.cacheObject([1, 3, 1, 1, 0]) // raw 2x1 indexed bitmap, indices 1 and 0
+    b.raw([0xA3, 0xCC, 1]) // BITBLT, SRCCOPY with attached palette
+    b.u16(0)
+    b.u16(1)
+    b.point(0, 0)
+    b.endOfFrame()
+    engine.receive(Data(b.bytes))
+    let fb = try #require(engine.framebuffer)
+    #expect(fb.pixel(x: 0, y: 0) == 0xFFFEDCBA)
+    #expect(fb.pixel(x: 1, y: 0) == 0xFF123456)
+}
+
 @Test func thinwireTextTrackingOverlays() throws {
     let sink = ThinwireTestSink()
     let e = thinwireEngine(sink)

@@ -7,3 +7,7 @@ entry it changes rather than appending one, so that this page never
 becomes a history.
 
 See the [feature matrix](../FEATURES.md) for supported environments and limitations and the [manual](../manual/README.md) for connection and window workflows. Run `swift test --filter createLateTitleOwnerPopupDestroy` to exercise the seamless window lifecycle.
+
+The [offline Wayland demo](../README.md#offline-wayland-demo) opens a
+synthetic resource in a native GTK window and displays input counts.
+It makes no ICA connection.
