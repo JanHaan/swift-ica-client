@@ -7,9 +7,10 @@
 
 ## Order
 
-- Individual gates. R1 claimed on 3cc08a91 after verified author repair. R2.10 offline underway. Manager tracking hosted CI.
+- Individual gates. R1 claimed on 3cc08a91 after verified author repair. R2.10 b3662a8 offline passed, blocked on maintainer demonstrations. Resume owner when results arrive. No R2.20 before completion.
 
 ## Owed
+- Live demos prepared at /home/jahaan/.local/state/ica-r210-demo.jgqgCYKP/client (nix develop --offline --no-write-lock-file .#default -c python3 linux/direct.py) and Mac R2.10 worktree (.build/out/Products/Debug/icactl direct-plan).
 - All Git commits must use Jan Haan <jan@sinnfrei.xyz> with no co-author. Never set Codex identity, including in handoffs.
 
 - Keep manager and handoffs on pcob0363 in Paseo workspace wks_59e7bb08c50c5355 at /home/jahaan/src/icaviewer, Astra medium. Report progress here.

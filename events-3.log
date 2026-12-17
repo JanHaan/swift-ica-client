@@ -1,2 +1,7 @@
 2026-12-17T13:41Z Verified hosted-tests report against gate evidence and reviewed commit. Hosted macOS pending. Owner finished before author repair.
 2026-12-17T13:42Z Verified public attribution correction and all six gate notes after lease-protected rewrite. R2.10 dispatched on 3cc08a91.
+2026-12-17T13:55Z Routed run 50066508330 ClipboardFileWaitTests execution failures to hosted-clipboard. Hosted test compilation now succeeds.
+2026-12-17T13:59Z Verified R2.10 partial report, both gates and integration runs on b3662a8. Blocked pending live demonstrations, no promotion.
+2026-12-17T14:05Z Verified hosted-clipboard promotion 1bcfc190 on matching Mac and Linux gate logs and note, filtered and full clipboard tests passed. Tracking Actions 50070945838.
+2026-12-17T14:37Z Verified hosted-clipboard report and GitHub capacity cancellations, monitoring attempt 3 on 1bcfc190.
+2026-12-17T14:49Z Verified hosted 50070945838 attempt 3 on 1bcfc190, both jobs passed including both clipboard cases. Only R2.10 live demonstrations outstanding.
