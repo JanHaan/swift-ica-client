@@ -1,0 +1,18 @@
+#!/bin/sh
+# Run Python for the project's tools: the one on PATH, or the pinned
+# environment's where the host has none (NixOS, for one).
+#
+#     scripts/py scripts/item.py status
+#
+# An agent whose shell does not keep its environment between commands
+# uses this in place of `python3`, rather than wrapping every command in
+# `nix develop -c` itself.
+if command -v python3 > /dev/null 2>&1; then
+    exec python3 "$@"
+fi
+root=$(cd -- "$(dirname -- "$0")/.." && pwd)
+if command -v nix > /dev/null 2>&1 && [ -f "$root/flake.nix" ]; then
+    exec nix develop "$root" -c python3 "$@"
+fi
+echo "scripts/py: no python3 on PATH and no nix to provide one; the tools need Python 3.11 or later" >&2
+exit 127

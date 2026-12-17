@@ -1,0 +1,39 @@
+# The gate, as CI runs it.  It runs process.toml's gate commands and
+# nothing else, so that the local gate and this one cannot drift apart:
+# add a check to process.toml, not here.
+name: gate
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: gate-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  gate:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          # The oldest Python the tools support, so that the gate shows they
+          # still run on it; a developer's pinned environment may be newer.
+          python-version: "3.11"
+      - name: Run the gate's commands
+        run: |
+          git config user.name gate
+          git config user.email gate@example.invalid
+          python3 - <<'PY'
+          import subprocess, sys, tomllib
+          with open("process.toml", "rb") as handle:
+              commands = tomllib.load(handle)["gate"]["commands"]
+          for command in commands:
+              print(f"$ {command}", flush=True)
+              code = subprocess.run(command, shell=True).returncode
+              if code:
+                  sys.exit(f"gate failed at `{command}` (exit {code})")
+          PY

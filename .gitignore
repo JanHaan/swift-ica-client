@@ -19,3 +19,10 @@ manual/*.pdf
 # Python bytecode (scripts/macvm/udprelay.py etc.)
 __pycache__/
 *.pyc
+.scratch/
+__pycache__/
+*.pyc
+.claude/settings.local.json
+.claude/worktrees/
+result
+process.local.toml

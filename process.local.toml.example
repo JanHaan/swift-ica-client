@@ -1,0 +1,45 @@
+# Copy to process.local.toml, which Git ignores: what depends on this
+# host's subscriptions, orchestrator and SSH peers stays out of the repository.
+# Only these may be set here: [tiers], [launch], [hosts] and [manager] launch.
+# Every other setting is the project's and goes in process.toml; the
+# tools refuse it here.
+
+[tiers]
+# The model each tier is on this host, as the launcher below wants it
+# named.  Leave a tier empty to say the host has none.
+deep = ""
+standard = ""
+fast = ""
+small = ""
+second = ""            # another provider's model, for reviews
+
+[launch]
+# With Paseo's own CLI (unset the three PASEO_* variables when called from inside
+# another Paseo agent, or they override --cwd; to keep subagent linking and
+# notifications instead, launch with Paseo MCP create_agent):
+# item = "env -u PASEO_AGENT_CWD -u PASEO_WORKSPACE_ID -u PASEO_AGENT_ID paseo run --no-wait --cwd {cwd} --title {name} --provider {model} --thinking {effort} \"$(cat {prompt})\""
+# With Antigravity (agy) directly (item.py runs the command in {cwd}):
+# item = "agy -p --mode auto --model {model} --effort {effort} \"$(cat {prompt})\""
+# With Paseo driving Antigravity:
+# item = "env -u PASEO_AGENT_CWD -u PASEO_WORKSPACE_ID -u PASEO_AGENT_ID paseo run --no-wait --cwd {cwd} --title {name} --provider antigravity/{model} --thinking {effort} --mode auto \"$(cat {prompt})\""
+# With Codex:
+# item = "codex exec -C {cwd} -m {model} \"$(cat {prompt})\" < /dev/null"
+# A reviewer of another provider than the items' agents:
+# review = "codex exec -C {cwd} -m {model} \"$(cat {prompt})\" < /dev/null"
+
+[manager]
+# launch = "env -u PASEO_AGENT_CWD -u PASEO_WORKSPACE_ID -u PASEO_AGENT_ID paseo run --no-wait --cwd {cwd} --env ROADMAP_MANAGER=1 --provider {model} --thinking {effort} --title 'Roadmap manager, generation {generation}' \"$(cat {prompt})\""
+
+# Remote machines reached over plain SSH from this host via `scripts/remote.py`.
+# Agents stay on this host and run target-specific checks or hardware tools on
+# peers without cross-host agent orchestration.
+#
+# [hosts.mac]
+# ssh = "mac"                  # SSH target or ~/.ssh/config alias
+# checkout = "~/src/project"   # repository checkout on that host (for --sync and default cwd)
+# ssh_args = ["-o", "ServerAliveInterval=30"]
+# env = "eval \"$(/opt/homebrew/bin/brew shellenv)\""
+#
+# [hosts.rig]
+# ssh = "rig"
+# checkout = "~/src/project"

@@ -1,0 +1,16 @@
+# Specification
+
+The normative statement of what the product does. Where this file and any
+other document could be read differently, this one decides. It says what
+holds, not how it came about: a rule that was a choice has its reasoning
+in a decision under [docs/decisions/](docs/decisions.md), and every rule
+names or is named by the test that pins it.
+
+Paragraphs are numbered `[0010]`, `[0020]` and so on, in steps of ten so
+that a rule can be inserted between two others. A number is a stable
+citation anchor: it is never reused or renumbered, and the document is
+arranged by subject, so the numbers need not ascend down the page. A
+paragraph begins with its number, and `check.py` refuses a number defined
+twice.
+
+[0010] The seamless window model must track remote window creation, late title changes, ownership and destruction. See `createLateTitleOwnerPopupDestroy` in `Tests/ICAKitTests/TWIWindowModelTests.swift`.

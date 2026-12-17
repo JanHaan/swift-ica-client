@@ -1,0 +1,107 @@
+# The process's settings, read by check.py, scripts/item.py and
+# scripts/next_id.py.  docs/process.md says what each one governs; a value
+# left out takes the default in scripts/projectlib.py.
+
+[project]
+name = "ICAViewer"       # the product's name
+main = "main"          # the branch promotion lands on
+remote = "origin"            # e.g. "origin": fetch before a start, push on a promotion; empty for a local clone
+
+[process]
+# false: an item gates and promotes alone.  true: an item is committed
+# complete and a batch takes it; one gate is the evidence of every member.
+# The first question under roadmap/questions/ says when each pays.
+batches = false
+
+[gate]
+# The complete gate, each command run in the candidate's worktree; the
+# first failure ends it.  Add the product's build, tests and lints here,
+# so that the gate is what CI runs and nothing less.
+commands = ["python3 check.py", "python3 -m unittest discover -s scripts/tests", "swift build", "swift test"]
+# A change under one of these paths is to the gate's own machinery: it
+# gates alone, as a batch of one, never beside other members.
+alone = [".github/", "process.toml", "flake.nix", "flake.lock"]
+
+[register]
+cap = 60               # open rows; at the cap an item cannot close
+age = 10               # completed items an open row may stand through unreviewed
+families = ["Product", "Quality", "Usability", "Process"]
+
+[ids]
+block = 10             # numbers of each kind reserved for an item at its start
+decision_prefix = "D-" # prefix of decision ids under docs/decisions/ (e.g. "D-" or "D")
+
+[budgets]
+agents = 24576         # bytes of AGENTS.md
+process = 49152        # bytes of docs/process.md
+done = 800             # bytes of an item's Done: paragraph
+
+[manager]
+events = 40            # events a generation of the roadmap manager handles before it hands over
+ledger_lines = 150     # lines of its ledger
+handoff_bytes = 6000   # bytes of a handoff
+# How `manager.py handoff FILE --launch` starts the next generation; empty
+# to start it by hand or by clearing the session.  {prompt} is the file
+# holding its first message, {cwd} the main checkout, {generation} its number.
+# With Paseo's own CLI, no plugin:
+#   launch = "paseo run --no-wait --cwd {cwd} --env ROADMAP_MANAGER=1 --title 'Roadmap manager, generation {generation}' \"$(cat {prompt})\""
+launch = ""
+
+# ---- Models: docs/process.md, "Models and cost".
+#
+# A role names the kind of work; a tier names a class of model.  Which
+# model a tier is depends on the host's subscriptions, so the tiers are
+# filled in process.local.toml, which Git ignores: copy
+# process.local.toml.example.  `python3 scripts/item.py model [ROLE]`
+# prints what a role runs on here.
+
+[models]
+max_effort = "high"    # no agent runs above it, whatever its role
+
+[tiers]
+deep = ""              # the strongest model, rationed: small contexts only
+standard = ""          # the default for work that needs judgement
+fast = ""              # reading, searching, mechanical edits
+small = ""             # lookups and conversions
+second = ""            # a model of another provider than `standard`, for reviews; empty runs them on `standard`,
+                       # as does a reviewer started by hand when the second provider cannot be reached
+
+[roles]
+manager  = { tier = "standard", effort = "medium" }   # the session that runs the roadmap
+item     = { tier = "standard", effort = "medium" }   # an item's main session
+design   = { tier = "standard", effort = "high" }     # design decisions, hard debugging
+stream   = { tier = "standard", effort = "medium" }   # an implementation stream with its own worktree
+review   = { tier = "second",   effort = "medium" }   # review of a change: another provider's model where the host has one
+verdict  = { tier = "second",   effort = "high" }     # the final judgement on a review
+prose    = { tier = "deep",     effort = "low" }      # text an end user reads
+reading  = { tier = "fast",     effort = "high" }     # logs, transcripts, searches, mechanical edits
+lookup   = { tier = "small",    effort = "low" }      # lookups, format conversion
+sorting  = { tier = "small",    effort = "high" }     # classification that needs some judgement
+
+[launch]
+# How `item.py start ITEM --launch` starts the item's agent; empty to
+# start it by hand.  {prompt} is the brief's file, {cwd} the worktree,
+# {name} the item, {model} and {effort} the item role's on this host.
+item = ""
+review = ""            # how `item.py review NAME --launch` starts the reviewer; {model} and {effort} are the review role's
+
+[review]
+# Which candidates need a passed review before promotion, recorded with
+# `item.py review NAME --by WHO --pass`:
+#   "off"     none
+#   "marked"  an item whose text says `Review: required`, and any change under an `always` path
+#   "all"     every item and every piece of named work
+level = "all"
+always = ["SPEC.md", "process.toml", "check.py", "scripts/", ".github/"]
+
+[check]
+# Path prefixes whose Markdown check.py does not read: vendored or
+# generated documents the project does not write.
+exclude = []
+
+[template]
+# Written by `python3 scripts/template.py init NAME`: where this project
+# was started from, for `template.py update`.
+source = "https://github.com/JanHaan/project-template"
+remote = "template"
+branch = "main"

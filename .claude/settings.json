@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 180,
+            "command": "r=\"$CLAUDE_PROJECT_DIR\"; [ -x \"$r/scripts/py\" ] && [ -f \"$r/scripts/session_hook.py\" ] || exit 0; exec \"$r/scripts/py\" \"$r/scripts/session_hook.py\"",
+            "statusMessage": "Reading where this session's work stands"
+          }
+        ]
+      }
+    ]
+  }
+}
