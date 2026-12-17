@@ -159,7 +159,7 @@ separates unavailable and unverified paths.
 
 ### R1.20 — Compare Rust and Swift launch routing
 
-Status: planned
+Status: complete
 Depends on: R1.10
 
 Port the pure connection planning rules in ICAConnectPlan and EDTPolicy.choose,
@@ -170,6 +170,16 @@ transport. Keep the Swift implementation available for comparison.
 Exit evidence: both implementations agree on shared direct, gateway,
 raw ICA, CGP, TLS and UDP policy cases, including missing and invalid
 fields. A deliberately changed expectation fails the comparison.
+
+Done: The Rust launch planner and unchanged Swift planner share 30
+synthetic cases in `rust/tests/launch.txt`. The tests `shared_launch_routing`
+and `sharedLaunchRouting` check endpoints, framing, TLS, encryption,
+requested and effective EDT modes, targets and failures with isolated
+switches. The markedColon and canonicalTicket cases pin Swift character
+boundaries and semicolon equivalence. Both rejected a changed route for
+`plain` and passed on restore. The NixOS gate now keeps the HTTPS proxy
+for the locked fetch. `test_worker_limits_https_proxy_to_linux_fetch`
+checks isolation and failure output.
 
 ### R1.30 — Exercise Rust from the Mac app
 
