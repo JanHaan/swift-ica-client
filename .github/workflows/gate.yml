@@ -1,5 +1,5 @@
-# The gate, as CI runs it.  It runs process.toml's gate commands and
-# nothing else, so that the local gate and this one cannot drift apart:
+# The gate, as CI runs it.  It runs process.toml's gate commands with
+# a hosted Linux runner supplying the Rust result.
 # add a check to process.toml, not here.
 name: gate
 
@@ -12,7 +12,19 @@ concurrency:
   cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
+  linux:
+    runs-on: ubuntu-latest
+    outputs:
+      result: ${{ steps.rust.outputs.result }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+      - id: rust
+        run: |
+          result=$(scripts/rust-gate hosted)
+          echo "result=$result" >> "$GITHUB_OUTPUT"
   gate:
+    needs: linux
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -23,8 +35,13 @@ jobs:
           # The oldest Python the tools support, so that the gate shows they
           # still run on it; a developer's pinned environment may be newer.
           python-version: "3.11"
+      - uses: cachix/install-nix-action@v31
       - name: Run the gate's commands
+        env:
+          LINUX_RESULT: ${{ needs.linux.outputs.result }}
         run: |
+          mkdir -p .scratch
+          printf '%s\n' "$LINUX_RESULT" > .scratch/hosted.pass
           git config user.name gate
           git config user.email gate@example.invalid
           python3 - <<'PY'
@@ -32,6 +49,8 @@ jobs:
           with open("process.toml", "rb") as handle:
               commands = tomllib.load(handle)["gate"]["commands"]
           for command in commands:
+              if command == "python3 scripts/platform_gate.py":
+                  command += " --hosted"
               print(f"$ {command}", flush=True)
               code = subprocess.run(command, shell=True).returncode
               if code:

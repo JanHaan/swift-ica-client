@@ -106,6 +106,26 @@ Use **Help > Report a Problem…** in the app ([how it works](manual/13-report-a
 public, so check the preview before you submit. ICAViewer also keeps a local log in
 `~/Library/Logs/ICAViewer`, readable only by you and not scrubbed; set `ICA_LOG_FILE=0` to turn it off.
 
+## Cross-platform gate
+
+The Swift app still builds with Xcode alone. The shared core under
+`rust/` starts with a wire byte order smoke test. Use Nix with flakes
+on both hosts. The repository locks nixpkgs and Cargo dependencies.
+For a clean local Rust build and test of the committed tree, run
+`scripts/rust-gate mac` on macOS or `scripts/rust-gate linux` on NixOS.
+
+For promotion, check out the reviewed candidate on a trusted NixOS
+worker and run `scripts/rust-gate linux > linux.pass 2> linux.log`
+with both files outside the checkout (use absolute paths). Keep the
+log and transfer the successful command's single stdout line unchanged
+to `.scratch/linux.pass` in the Mac worktree. Create that directory with
+`mkdir -p .scratch`. The record relies on trusted transport and operator
+identity. It has no signature. Compare the tree with
+`git rev-parse 'HEAD^{tree}'` on both hosts. Run `python3 scripts/item.py gate ITEM`
+on the Mac. Missing or different tree evidence stops the gate.
+GitHub Actions runs the same Rust build on hosted Linux and macOS.
+Its separate hosted result is ineligible for local promotion.
+
 ## Build and run
 
 ```sh
