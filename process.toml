@@ -17,10 +17,10 @@ batches = false
 # The complete gate, each command run in the candidate's worktree; the
 # first failure ends it.  Add the product's build, tests and lints here,
 # so that the gate is what CI runs and nothing less.
-commands = ["python3 check.py", "python3 -m unittest discover -s scripts/tests", "swift build", "swift test"]
+commands = ["python3 check.py", "python3 -m unittest discover -s scripts/tests", "python3 scripts/platform_gate.py", "swift build", "swift test"]
 # A change under one of these paths is to the gate's own machinery: it
 # gates alone, as a batch of one, never beside other members.
-alone = [".github/", "process.toml", "flake.nix", "flake.lock"]
+alone = [".github/", "process.toml", "flake.nix", "flake.lock", "scripts/rust-gate", "scripts/platform_gate.py"]
 
 [register]
 cap = 60               # open rows; at the cap an item cannot close

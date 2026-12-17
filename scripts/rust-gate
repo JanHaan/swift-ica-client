@@ -1,0 +1,34 @@
+#!/bin/sh
+# stdout is a single success record. Keep all diagnostics on stderr.
+set -eu
+case "${1-}:$(uname -s)" in
+    mac:Darwin) ;;
+    linux:Linux)
+        grep -Eq '^ID="?nixos"?$' /etc/os-release || {
+            echo 'The Linux promotion check requires NixOS' >&2
+            exit 1
+        } ;;
+    hosted:Linux) ;; # Supplemental GitHub runner
+    *) echo 'Expected scripts/rust-gate mac on Darwin or linux on NixOS' >&2; exit 1 ;;
+esac
+head=$(git rev-parse --verify HEAD)
+tree=$(git rev-parse "$head^{tree}")
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+# Export committed bytes only, including the toolchain and dependency locks.
+git archive -o "$tmp/source.tar" "$head"
+mkdir "$tmp/src"
+tar -xf "$tmp/source.tar" -C "$tmp/src"
+(
+    cd "$tmp/src"
+    nix --extra-experimental-features 'nix-command flakes' develop "path:$PWD" \
+        --no-update-lock-file --ignore-environment --keep HOME --keep TMPDIR \
+        -c sh -ec '
+            export CARGO_HOME="$PWD/.cargo-home" CARGO_TARGET_DIR="$PWD/target"
+            rustc -Vv
+            cargo -V
+            cargo build --locked --manifest-path rust/Cargo.toml
+            cargo test --locked --manifest-path rust/Cargo.toml
+        '
+) >&2
+printf 'rust %s %s passed\n' "$1" "$tree"

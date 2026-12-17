@@ -11,7 +11,7 @@
       # What the process's own tools need.  Add the product's toolchain
       # here, so that a developer, an agent and CI build with the same one.
       devShells = each (pkgs: {
-        default = pkgs.mkShell { packages = [ pkgs.python3 pkgs.git ]; };
+        default = pkgs.mkShell { packages = [ pkgs.python3 pkgs.git pkgs.cargo pkgs.rustc ]; };
       });
     };
 }
