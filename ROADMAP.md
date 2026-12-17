@@ -138,7 +138,7 @@ of fixtures. The items below use synthetic data.
 
 ### R1.10 — Establish the cross-platform gate
 
-Status: planned
+Status: active
 Depends on: none
 
 Provide reproducible Rust builds and tests on NixOS and macOS. Run the
