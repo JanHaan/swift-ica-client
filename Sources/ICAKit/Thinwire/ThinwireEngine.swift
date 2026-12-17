@@ -407,7 +407,13 @@ public final class ThinwireEngine: VirtualChannelEngine {
             switch obj[0] {
             case 3:
                 guard obj.count >= 2 + 3 * n else { throw TWError.invalid("palette object truncated") }
-                bmp.palette = (0..<n).map { i in UInt32(obj[2 + 3 * i]) << 16 | UInt32(obj[3 + 3 * i]) << 8 | UInt32(obj[4 + 3 * i]) }
+                bmp.palette = (0..<n).map { i in
+                    let offset = 2 + 3 * i
+                    let red = UInt32(obj[offset])
+                    let green = UInt32(obj[offset + 1])
+                    let blue = UInt32(obj[offset + 2])
+                    return red << 16 | green << 8 | blue
+                }
             case 4:
                 guard obj.count >= 2 + n else { throw TWError.invalid("palette object truncated") }
                 bmp.palette = (0..<n).map { i in palette[Int(obj[2 + i])] }
