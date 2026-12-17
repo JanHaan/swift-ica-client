@@ -1,0 +1,84 @@
+{
+  "name": "R1.10",
+  "kind": "item",
+  "worktree": "/Users/jan/src/ica-roadmap-public-r1-10",
+  "branch": "r1-10",
+  "base": "9f2f32f90b9abbeea5b46bbcaaf262496a25231e",
+  "started": "2026-12-17T12:32Z",
+  "reserved": {
+    "decision": [
+      6,
+      15
+    ],
+    "row": [
+      4,
+      13
+    ],
+    "question": [
+      2,
+      11
+    ]
+  },
+  "gates": [
+    {
+      "commit": "761366a7bfadb789132bbe5431af2bd403050fab",
+      "tree": "af234f7d902380f2b717568521c9441a221041d9",
+      "passed": false,
+      "commands": [
+        "python3 check.py",
+        "python3 -m unittest discover -s scripts/tests",
+        "python3 scripts/platform_gate.py",
+        "swift build",
+        "swift test"
+      ],
+      "log": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.10/runs/gate-761366a7bfad-1.log",
+      "at": "2026-12-17T12:46Z"
+    },
+    {
+      "commit": "3b7be8a58acd4b3082266a229547195e473f5391",
+      "tree": "bd9338685ef98588507d97f9030f63ea6432ec1b",
+      "passed": true,
+      "commands": [
+        "python3 check.py",
+        "python3 -m unittest discover -s scripts/tests",
+        "python3 scripts/platform_gate.py",
+        "swift build",
+        "swift test"
+      ],
+      "log": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.10/runs/gate-3b7be8a58acd-2.log",
+      "at": "2026-12-17T12:54Z"
+    }
+  ],
+  "clone": "MacBook-Pro-von-Jan.local:/Users/jan/src/ica-roadmap-public",
+  "reviews": [
+    {
+      "commit": "4d9a590382702aaec2b17a586ed7359f8fb597dd",
+      "change": "99a1980bf2b55a7b8431d9ec57807ef2281b5d32",
+      "passed": false,
+      "by": "claude-opus-5-5",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.10/reviews/1.md",
+      "at": "2026-12-17T12:42Z"
+    },
+    {
+      "commit": "761366a7bfadb789132bbe5431af2bd403050fab",
+      "change": "9053864e8f8a7a985e5914ea82b79b737b51720d",
+      "passed": true,
+      "by": "claude-opus-5-5",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.10/reviews/2.md",
+      "at": "2026-12-17T12:44Z"
+    },
+    {
+      "commit": "3b7be8a58acd4b3082266a229547195e473f5391",
+      "change": "0fdd9edcc847a8dc362bb210c4276ea491f2ed0e",
+      "passed": true,
+      "by": "claude-opus-5-5",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.10/reviews/3.md",
+      "at": "2026-12-17T12:49Z"
+    }
+  ],
+  "promoted": {
+    "commit": "3b7be8a58acd4b3082266a229547195e473f5391",
+    "via": "R1.10",
+    "at": "2026-12-17T12:54Z"
+  }
+}
