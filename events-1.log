@@ -1,2 +1,11 @@
 2026-12-17T12:33Z Routed missing GitHub write access to dedicated Mac public clone operator
 2026-12-17T12:34Z Verified Mac start report against GitHub reservation and item refs, dispatched R1.10
+2026-12-17T12:36Z Verified shared manager snapshot via GitHub. SSH authentication failed both ways, dispatched Linux evidence helpers via Paseo.
+2026-12-17T12:37Z Workstation inventory checked. Keep isolated Linux worktree for reviewed candidate.
+2026-12-17T12:37Z Lab inventory received, standalone smoke excluded from gate. Route availability unverified.
+2026-12-17T12:43Z Claude rejection remains with R1.10 owner for correction and fresh review before Linux dispatch.
+2026-12-17T12:45Z Verified Linux gate log, exit and receipt on reviewed 761366a7. Delivered to R1.10 owner.
+2026-12-17T12:47Z Gate 1 failed in script fixture setup. Owner correcting docs, then re-review and both platform runs.
+2026-12-17T12:52Z Verified new NixOS gate logs and receipt for reviewed 3b7be8a5. Sent to Mac.
+2026-12-17T12:57Z Verified R1.10 promotion against gate logs, note and GitHub main 3b7be8a5
+2026-12-17T12:57Z Verified Mac start report and dispatched R1.20 and R1.40 with ordered gates
