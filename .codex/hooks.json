@@ -1,0 +1,19 @@
+{
+  "description": "Tell a starting, resumed, cleared or compacted session where its work stands",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "timeout": 180,
+            "additionalContextLimit": 8000,
+            "command": "r=$(git rev-parse --show-toplevel 2> /dev/null) || exit 0; [ -x \"$r/scripts/py\" ] && [ -f \"$r/scripts/session_hook.py\" ] || exit 0; exec \"$r/scripts/py\" \"$r/scripts/session_hook.py\"",
+            "statusMessage": "Reading where this session's work stands"
+          }
+        ]
+      }
+    ]
+  }
+}

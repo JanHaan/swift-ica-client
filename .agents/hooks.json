@@ -1,0 +1,11 @@
+{
+  "project-session-context": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "timeout": 180,
+        "command": "[ -x ../scripts/py ] && [ -f ../scripts/session_hook.py ] || { printf '{}\\n'; exit 0; }; exec ../scripts/py ../scripts/session_hook.py --format agy"
+      }
+    ]
+  }
+}
