@@ -33,7 +33,7 @@ private func summary(_ file: ICAFile, _ env: [String: String]) throws -> String 
             choice.mode.rawValue, target ?? "-"].joined(separator: " ")
 }
 
-@Test func sharedLaunchRouting() throws {
+private func checkLaunchCases(rust: PlanFunction? = nil) throws {
     let path = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
         .appendingPathComponent("../../rust/tests/launch.txt")
     let cases = try String(contentsOf: path, encoding: .utf8).split(separator: "\n").filter { !$0.hasPrefix("#") }
@@ -49,6 +49,51 @@ private func summary(_ file: ICAFile, _ env: [String: String]) throws -> String 
             env[String(fields[0])] = String(fields[1])
         }
         let actual = try summary(file, env)
+        if let rust {
+            let input = Array((parts[1] + "|" + parts[2]).utf8)
+            var output = [UInt8](repeating: 0, count: 4096)
+            let capacity = UInt(output.count)
+            let count = rust(input, UInt(input.count), &output, capacity)
+            try #require((0...output.count).contains(count), "\(parts[0])")
+            #expect(output.prefix(count).elementsEqual(actual.utf8), "\(parts[0])")
+        }
         #expect(actual.utf8.elementsEqual(parts[3].utf8), "\(parts[0])")
     }
+}
+
+@Test func sharedLaunchRouting() throws {
+    try checkLaunchCases()
+}
+
+// Matches rust/examples/planner.rs. Pointers are borrowed only during the call.
+private typealias PlanFunction = @convention(c) (
+    UnsafePointer<UInt8>?, UInt, UnsafeMutablePointer<UInt8>?, UInt
+) -> Int
+
+@Test(.enabled(if: ProcessInfo.processInfo.environment["ICA_TEST_PLANNER"] != nil))
+func rustPlannerIntegration() throws {
+    let path = try #require(ProcessInfo.processInfo.environment["ICA_TEST_PLANNER"])
+    for _ in 0..<2 {
+        let handle = try #require(dlopen(path, RTLD_NOW | RTLD_LOCAL))
+        defer {
+            let result = dlclose(handle)
+            #expect(result == 0)
+        }
+        let symbol = try #require(dlsym(handle, "ica_test_plan"))
+        let rust = unsafeBitCast(symbol, to: PlanFunction.self)
+        var sentinel: UInt8 = 42
+        let invalid: [UInt8] = [0xff, 124]
+        let malformed = Array("Address|".utf8)
+        let valid = Array("Address=vda|".utf8)
+        let encodingError = rust(invalid, UInt(invalid.count), &sentinel, 1)
+        let syntaxError = rust(malformed, UInt(malformed.count), &sentinel, 1)
+        let capacityError = rust(valid, UInt(valid.count), &sentinel, 1)
+        #expect(encodingError == -1)
+        #expect(syntaxError == -1)
+        #expect(capacityError == -2)
+        #expect(sentinel == 42)
+        try checkLaunchCases(rust: rust)
+    }
+    // A gate filter matching zero tests can otherwise exit successfully.
+    try Data().write(to: URL(fileURLWithPath: path + ".exercised"))
 }

@@ -183,13 +183,19 @@ checks isolation and failure output.
 
 ### R1.30 — Exercise Rust from the Mac app
 
-Status: active
+Status: complete
 Depends on: R1.20
 
 Bind the planner to Swift behind a narrow interface with explicit ownership
 and errors. Compare plans without changing the production connection path.
 Exit evidence: a Mac integration test covers repeated calls, invalid input
 and cleanup. The app builds and the existing Swift suite passes.
+
+Done: The Mac worker runs `rustPlannerIntegration` on a temporary Rust
+library. It compares all shared cases with ICAKit twice, checks malformed
+input and short buffers, and closes each handle. A worker control rejects
+a skipped test. Swift build and the full Swift suite passed. Production
+connections still use Swift.
 
 ### R1.40 — Exercise the Linux shell on Wayland
 
