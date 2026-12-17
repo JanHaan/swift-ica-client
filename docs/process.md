@@ -128,8 +128,8 @@ run in order on a clean head, including any check the change itself adds.
 They cover the product build, tests, lints, `check.py` and script tests.
 
 Every new candidate tree needs a trusted NixOS worker's Rust result in
-`.scratch/linux.pass` (D-6). The [handoff](../README.md#cross-platform-gate)
-uses an unsigned record. The gate checks platform, tree and outcome.
+`.scratch/linux.pass`. The cross-platform gate instructions in `README.md`
+describe how to transfer the unsigned record. The gate checks platform, tree and outcome.
 The operator verifies the source. The Mac runs its own Rust check and
 the Swift build and suite. For batches use the merged tree and its worktree.
 
