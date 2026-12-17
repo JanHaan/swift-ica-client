@@ -183,7 +183,7 @@ checks isolation and failure output.
 
 ### R1.30 — Exercise Rust from the Mac app
 
-Status: planned
+Status: active
 Depends on: R1.20
 
 Bind the planner to Swift behind a narrow interface with explicit ownership
