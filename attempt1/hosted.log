@@ -1,0 +1,7 @@
+log not found: 154366367544
+https://github.com/JanHaan/swift-ica-client/actions/runs/50070945838 1bcfc1900b4dae24a399d2684cb5d0b87e35fe63 failure [('linux', 'success'), ('gate', 'cancelled')]
+Traceback (most recent call last):
+  File "/Users/jan/src/ica-roadmap-public/.git/items/hosted-clipboard/verify.py", line 15, in <module>
+    assert gh(["view",run,"--log"],"actions.log")==0
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

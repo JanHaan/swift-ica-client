@@ -1,0 +1,62 @@
+{
+  "name": "hosted-clipboard",
+  "kind": "work",
+  "worktree": "/Users/jan/src/ica-roadmap-public-hosted-clipboard",
+  "branch": "hosted-clipboard",
+  "base": "3cc08a91743d0aa958929e452926fa2ccab0adc9",
+  "started": "2026-12-17T13:55Z",
+  "reserved": {
+    "decision": [
+      76,
+      85
+    ],
+    "row": [
+      74,
+      83
+    ],
+    "question": [
+      72,
+      81
+    ]
+  },
+  "gates": [
+    {
+      "commit": "1bcfc1900b4dae24a399d2684cb5d0b87e35fe63",
+      "tree": "0b58dd6247e6408bc64edfd7ca62088c9de8e782",
+      "passed": true,
+      "commands": [
+        "python3 check.py",
+        "python3 -m unittest discover -s scripts/tests",
+        "python3 scripts/platform_gate.py",
+        "swift build",
+        "swift test"
+      ],
+      "log": "/Users/jan/src/ica-roadmap-public/.git/items/done/hosted-clipboard/runs/gate-1bcfc1900b4d-1.log",
+      "at": "2026-12-17T14:03Z"
+    }
+  ],
+  "clone": "MacBook-Pro-von-Jan.local:/Users/jan/src/ica-roadmap-public",
+  "reviews": [
+    {
+      "commit": "1bcfc1900b4dae24a399d2684cb5d0b87e35fe63",
+      "change": "1e9cf85ed8019b68891ffb8510c601e563d198ee",
+      "passed": true,
+      "by": "codex",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/hosted-clipboard/reviews/1.md",
+      "at": "2026-12-17T13:59Z"
+    },
+    {
+      "commit": "1bcfc1900b4dae24a399d2684cb5d0b87e35fe63",
+      "change": "1e9cf85ed8019b68891ffb8510c601e563d198ee",
+      "passed": true,
+      "by": "claude",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/hosted-clipboard/reviews/2.md",
+      "at": "2026-12-17T13:59Z"
+    }
+  ],
+  "promoted": {
+    "commit": "1bcfc1900b4dae24a399d2684cb5d0b87e35fe63",
+    "via": "hosted-clipboard",
+    "at": "2026-12-17T14:04Z"
+  }
+}

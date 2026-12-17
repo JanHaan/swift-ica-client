@@ -1,0 +1,1 @@
+sh: line 1: 63644 Terminated: 15          python3 "$1/verify.py" 50070945838

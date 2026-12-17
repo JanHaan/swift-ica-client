@@ -1,0 +1,846 @@
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push less than a minute ago
+
+JOBS
+* linux (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  * Run result=$(scripts/rust-gate hosted)
+  * Post Run actions/checkout@v4
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push less than a minute ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push less than a minute ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 1 minute ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 1 minute ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 2 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 2 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 2 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 3 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 4 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 4 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 4 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 5 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 5 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 5 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 6 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 6 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 6 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 7 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 7 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 8 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 8 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 8 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 9 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 9 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 9 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 10 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 10 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 10 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 11 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 11 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 11 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 12 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 12 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 12 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 13 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 13 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 14 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 14 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 14 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 15 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push about 15 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+* gate (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+
+X main gate · 50070945838
+Triggered via push about 15 minutes ago
+
+JOBS
+✓ linux in 29s (ID 154365994266)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
+X gate in 15m0s (ID 154366367544)
+
+ANNOTATIONS
+! Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+linux: .github#4
+

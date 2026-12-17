@@ -1,0 +1,16 @@
+- 2026-12-17T13:55Z started from 3cc08a91743d in /Users/jan/src/ica-roadmap-public-hosted-clipboard
+- 2026-12-17T13:56Z 50066508330 actions.log lines 9217-24 show ready, partial and host error timed out and failureReason nil. Global queue producers can be delayed past the shared deadline. Drive synthetic events from unlocked synchronous ticks, finish explicitly and test expired deadline without a stopwatch. Test-only, no roadmap or product changes. R2.10 has gate priority.
+- 2026-12-17T13:56Z check.py and git diff --check passed. No matching register activation. First detached test launcher left empty filtered.log without result, running filtered test with supervised wait and test.log.
+- 2026-12-17T13:57Z FILTERED swift test --filter ClipboardFileWaitTests passed both tests in 0.023s (test.log).
+- 2026-12-17T13:59Z review by codex: passed on 1bcfc1900b4d, findings /Users/jan/src/ica-roadmap-public/.git/items/hosted-clipboard/reviews/1.md
+- 2026-12-17T13:59Z review by claude: passed on 1bcfc1900b4d, findings /Users/jan/src/ica-roadmap-public/.git/items/hosted-clipboard/reviews/2.md
+- 2026-12-17T14:00Z R2.10 priority lifted by manager. Both reviews passed. Deterministic outcomes intentionally do not measure deadline latency or cross-thread wake timing. Hosted verification follows promotion.
+- 2026-12-17T14:00Z MANAGER READY for NixOS receipt refs/process/candidates/hosted-clipboard commit 1bcfc1900b4dae24a399d2684cb5d0b87e35fe63 tree 0b58dd6247e6408bc64edfd7ca62088c9de8e782. Both reviews passed.
+- 2026-12-17T14:01Z Manager supplied exact Linux receipt for reviewed commit on pcob0363, scripts/rust-gate linux exit 0, /home/jahaan/.local/state/hosted-clipboard-linux.3h21wmzU/. Installed .scratch/linux.pass.
+- 2026-12-17T14:03Z gate passed on 1bcfc1900b4d, log /Users/jan/src/ica-roadmap-public/.git/items/hosted-clipboard/runs/gate-1bcfc1900b4d-1.log
+- 2026-12-17T14:04Z promoted to main at 1bcfc1900b4d via hosted-clipboard
+- 2026-12-17T14:04Z Full individual gate passed 56 Python tests, Linux and Mac Rust, Swift build and 999 + 95 Swift tests. Remote main verified at 1bcfc1900b4dae24a399d2684cb5d0b87e35fe63, Actions 50070945838 in progress.
+- 2026-12-17T14:20Z Actions attempt 1 job 154366367544 cancelled before runner acquisition, GitHub capacity, zero steps. Saved annotations. Retry only cancelled job.
+- 2026-12-17T14:36Z Actions attempt 2 job 154377723933 cancelled before runner acquisition, GitHub capacity, zero steps. Saved annotations. Retry only cancelled job.
+- 2026-12-17T14:36Z MANAGER READY for monitoring handoff. Attempt 3 already submitted for 50070945838, macOS acquired a runner. Stopped local watcher only. Manager requested immediate finish with hosted status pending and no further retries.
+- 2026-12-17T14:36Z finished: worktree and branch removed

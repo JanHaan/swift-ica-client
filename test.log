@@ -1,0 +1,412 @@
+Building for debugging...
+[Computing dependencies]
+[Pre-planning 1 / 329]
+[Planning deferred tasks]
+[79 / 160] ICA_ICAKitTests
+[81 / 160]
+[84 / 162] CMachBootstrap
+[91 / 181]
+[93 / 181]
+[97 / 181] AppHostKit
+[105 / 254]
+[108 / 278]
+[117 / 278]
+[125 / 278]
+[129 / 278]
+[134 / 278]
+[137 / 278]
+[139 / 278]
+[143 / 278]
+[148 / 278]
+[151 / 278]
+[153 / 278]
+[154 / 278]
+[163 / 278]
+[169 / 278]
+[171 / 278]
+[176 / 278]
+[179 / 278]
+[181 / 278]
+[182 / 278]
+[191 / 278] AppHostKit
+[193 / 278] AppHostKit
+[195 / 278] AppHostKit
+[204 / 278] ICAKit
+[206 / 278] ICAKit
+[207 / 278] ICAKit
+[208 / 278] ICAKit
+[210 / 278] ICAKit
+[226 / 278] AppHostKitTests-product
+[228 / 282] icactl-product
+[231 / 288] ICAViewer-product
+[232 / 288] dockspike-product
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/ICAKit/ReportScrubber.swift:240:9: warning: code after 'return' will never be executed
+238 |         }
+239 |         return found.first
+240 |         return nil
+    |         `- warning: code after 'return' will never be executed
+241 |     }
+242 | 
+[233 / 288] dockspike-product
+[235 / 288] dockspike-product
+[236 / 294] ICAViewerHelper-product
+[237 / 303] icactl-product
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/ICAKit/WD/ICASession.swift:823:21: warning: variable 'handshake' was never mutated; consider changing to 'let' constant [#VariableNeverMutated]
+ 821 |             if case .raw(let socks) = framing {
+ 822 |                 // Raw ICA (docs/16 §4): no CGP, no session reliability.
+ 823 |                 var handshake = RawICAHandshake(socks: socks)
+     |                     `- warning: variable 'handshake' was never mutated; consider changing to 'let' constant [#VariableNeverMutated]
+ 824 |                 let out = handshake.start()
+ 825 |                 raw = handshake
+
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/ICAKit/Thinwire/TWH264Decoder.swift:196:57: warning: forming 'UnsafeMutableRawPointer' to a variable of type 'Optional<AnyObject>'; this is likely incorrect because 'Optional<AnyObject>' may contain an object reference.
+194 |         var hw: CFTypeRef?
+195 |         usingHardware = VTSessionCopyProperty(s, key: kVTDecompressionPropertyKey_UsingHardwareAcceleratedVideoDecoder, allocator: nil,
+196 |                                               valueOut: &hw) == noErr ? (hw as? Bool) : nil
+    |                                                         `- warning: forming 'UnsafeMutableRawPointer' to a variable of type 'Optional<AnyObject>'; this is likely incorrect because 'Optional<AnyObject>' may contain an object reference.
+197 |         let dims = CMVideoFormatDescriptionGetDimensions(fd)
+198 |         let profile = info.map { "profile \($0.profileIdc), \($0.chromaFormatIdc == 3 ? "4:4:4" : $0.chromaFormatIdc == 1 ? "4:2:0" : "chroma \($0.chromaFormatIdc)")" } ?? "SPS ?"
+
+[#VariableNeverMutated]: <https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated>
+[240 / 313] icactl-product
+[243 / 313] icactl-product
+[244 / 313] ICAViewerHelper-product
+[246 / 313] icactl-product
+[247 / 313] icactl-product
+[248 / 313] icactl-product
+[251 / 313] dockspike-product
+[252 / 313] dockspike-product
+[252 / 313] ICAViewerHelper-product
+[254 / 313] ICAViewerHelper-product
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/icactl/IdleLaunchTest.swift:52:22: warning: main actor-isolated let 'env' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+ 50 | /// The `.env` nFactor logon on `client`, at least `totpGap` after the last TOTP use (icactl's or the app's).
+ 51 | func envGatewayLogon(on client: HTTPClient) async throws {
+ 52 |     guard let user = env["CITRIX_USERNAME"], let password = env["CITRIX_PASSWORD"] else {
+    |                      `- warning: main actor-isolated let 'env' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+ 53 |         fail("CITRIX_USERNAME and CITRIX_PASSWORD must be set in .env")
+ 54 |     }
+
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/icactl/IdleLaunchTest.swift:52:61: warning: main actor-isolated let 'env' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+ 50 | /// The `.env` nFactor logon on `client`, at least `totpGap` after the last TOTP use (icactl's or the app's).
+ 51 | func envGatewayLogon(on client: HTTPClient) async throws {
+ 52 |     guard let user = env["CITRIX_USERNAME"], let password = env["CITRIX_PASSWORD"] else {
+    |                                                             `- warning: main actor-isolated let 'env' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+ 53 |         fail("CITRIX_USERNAME and CITRIX_PASSWORD must be set in .env")
+ 54 |     }
+
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/icactl/IdleLaunchTest.swift:55:20: warning: main actor-isolated let 'env' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+ 53 |         fail("CITRIX_USERNAME and CITRIX_PASSWORD must be set in .env")
+ 54 |     }
+ 55 |     let username = env["CITRIX_DOMAIN"].map { "\($0)\\\(user)" } ?? user
+    |                    `- warning: main actor-isolated let 'env' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+ 56 |     guard let secret = env["CITRIX_TOTP_SECRET"],
+ 57 |           let totp = TOTP(base32Secret: secret, digits: Int(env["CITRIX_TOTP_DIGITS"] ?? "") ?? 6,
+
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/icactl/IdleLaunchTest.swift:56:24: warning: main actor-isolated let 'env' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+ 54 |     }
+ 55 |     let username = env["CITRIX_DOMAIN"].map { "\($0)\\\(user)" } ?? user
+ 56 |     guard let secret = env["CITRIX_TOTP_SECRET"],
+    |                        `- warning: main actor-isolated let 'env' cannot be accessed from outside of the actor; this is an error in the Swift 6 language mode
+ 57 |           let totp = TOTP(base32Secret: secret, digits: Int(env["CITRIX_TOTP_DIGITS"] ?? "") ?? 6,
+ 58 |                           period: Int(env["CITRIX_TOTP_PERIOD"] ?? "") ?? 30,
+
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/icactl/IdleLaunchTest.swift:57:22: warning: expression is 'async' but is not marked with 'await'; this is an error in the Swift 6 language mode
+ 55 |     let username = env["CITRIX_DOMAIN"].map { "\($0)\\\(user)" } ?? user
+ 56 |     guard let secret = env["CITRIX_TOTP_SECRET"],
+ 57 |           let totp = TOTP(base32Secret: secret, digits: Int(env["CITRIX_TOTP_DIGITS"] ?? "") ?? 6,
+    |                      |                                      `- note: property access is 'async'
+    |                      `- warning: expression is 'async' but is not marked with 'await'; this is an error in the Swift 6 language mode
+ 58 |                           period: Int(env["CITRIX_TOTP_PERIOD"] ?? "") ?? 30,
+    |                                       `- note: property access is 'async'
+ 59 |                           algorithm: TOTP.Algorithm(rawValue: (env["CITRIX_TOTP_ALGORITHM"] ?? "SHA1").uppercased()) ?? .sha1) else {
+    |                                                                `- note: property access is 'async'
+ 60 |         throw GatewayLogon.Failure.needsInput("passcode (no CITRIX_TOTP_SECRET)")
+ 61 |     }
+[255 / 313] ICAViewerHelper-product
+[257 / 313] dockspike-product
+[260 / 313] ICAViewer-product
+[262 / 313] ICAViewer-product
+[263 / 313] ICAViewerHelper-product
+[265 / 313] ICAViewer-product
+[266 / 313] ICAViewer-product
+[267 / 313] ICAViewer-product
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/ICAViewer/Support.swift:592:55: warning: capture of 'store' with non-Sendable type 'StoreClient' in a '@Sendable' closure [#SendableClosureCaptures]
+590 |         if let store {   // icons and menu title (docs/99 Phase 0)
+591 |             DispatchQueue.main.async {
+592 |                 StoreIconCache.shared.register(store: store)
+    |                                                       `- warning: capture of 'store' with non-Sendable type 'StoreClient' in a '@Sendable' closure [#SendableClosureCaptures]
+593 |                 DockIcon.shared.register(resources: list, store: store.base)
+594 |             }
+
+ICAKit.StoreClient:1:15: note: struct 'StoreClient' does not conform to the 'Sendable' protocol
+ 1 | public struct StoreClient {
+   |               `- note: struct 'StoreClient' does not conform to the 'Sendable' protocol
+ 2 |     public struct Resource : Decodable {
+ 3 |         public let id: String
+
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/ICAViewer/Support.swift:3:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'ICAKit' [#AddPreconcurrencyImport]
+  1 | import AppKit
+  2 | import Foundation
+  3 | import ICAKit
+    | `- warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'ICAKit' [#AddPreconcurrencyImport]
+  4 | import LocalAuthentication
+  5 | 
+
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/ICAViewer/Support.swift:593:53: warning: capture of 'list' with non-Sendable type '[StoreClient.Resource]' in a '@Sendable' closure [#SendableClosureCaptures]
+591 |             DispatchQueue.main.async {
+592 |                 StoreIconCache.shared.register(store: store)
+593 |                 DockIcon.shared.register(resources: list, store: store.base)
+    |                                                     `- warning: capture of 'list' with non-Sendable type '[StoreClient.Resource]' in a '@Sendable' closure [#SendableClosureCaptures]
+594 |             }
+595 |         }
+
+ICAKit.StoreClient.Resource:2:34: note: struct 'Resource' does not conform to the 'Sendable' protocol
+ 1 | struct StoreClient {
+ 2 | public struct ICAKit.StoreClient.Resource : Decodable {
+   |                                  `- note: struct 'Resource' does not conform to the 'Sendable' protocol
+ 3 |     public let id: String
+ 4 |     public let name: String
+
+[#AddPreconcurrencyImport]: <https://docs.swift.org/compiler/documentation/diagnostics/add-preconcurrency-import>
+[#SendableClosureCaptures]: <https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures>
+[268 / 313] ICAKit
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/ICAViewer/FeedbackReport.swift:56:13: warning: initialization of immutable value 'info' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+ 54 |     static func environment() -> [String] {
+ 55 |         var lines: [String] = []
+ 56 |         let info = Bundle.main.infoDictionary ?? [:]
+    |             `- warning: initialization of immutable value 'info' was never used; consider replacing with assignment to '_' or removing it [#NoUsage]
+ 57 |         let arch: String
+ 58 |         #if arch(arm64)
+
+[#NoUsage]: <https://docs.swift.org/compiler/documentation/diagnostics/no-usage>
+[273 / 313] ICAViewerHelper-product
+[273 / 313] ICAKit
+[277 / 314] icactl-product
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/ICAViewer/ClipboardFiles.swift:443:74: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+440 |         deferredFormat = nil
+441 |         let gdt = self.gdt
+442 |         session.perform {
+    |                         |- note: 'self' implicitly strongly captured here
+    |                         `- note: add 'self' as a capture list item to silence
+443 |             HostFilesBridge.hostListed(format: format, gdt: gdt) { [weak self] entries in self?.hostGroup(entries, format: format) }
+    |                                                                          |- warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+    |                                                                          `- note: explicitly assign the capture list item to silence
+444 |         }
+445 |     }
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>
+[283 / 315] ICAKitTests-product
+[285 / 315] AppHostKitTests-product
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/ICAViewer/AppDelegate.swift:304:46: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+248 |         launching = true
+249 |         launcher?.setStatus(LauncherWindowController.opening(resource.name))
+250 |         Task { @MainActor in
+    |              |- note: 'self' implicitly strongly captured here
+    |              `- note: add 'self' as a capture list item to silence
+251 |             defer {
+252 |                 launching = false
+    :
+302 |                 let controller = try SessionController(name: resource.name, ica: ica, noPriorSession: noPriorSession)
+303 |                 clientNames[ObjectIdentifier(controller)] = WDLogon(ica: ica).clientName
+304 |                 controller.onEnded = { [weak self] c in
+    |                                              |- warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+    |                                              `- note: explicitly assign the capture list item to silence
+305 |                     guard let self else { return }
+306 |                     // A drop of a connection whose key matches another running session is the host's
+
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/ICAViewer/AppDelegate.swift:358:49: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+248 |         launching = true
+249 |         launcher?.setStatus(LauncherWindowController.opening(resource.name))
+250 |         Task { @MainActor in
+    |              |- note: 'self' implicitly strongly captured here
+    |              `- note: add 'self' as a capture list item to silence
+251 |             defer {
+252 |                 launching = false
+    :
+356 |                     self.sessionEnded(c)
+357 |                 }
+358 |                 controller.onRelaunch = { [weak self] c in
+    |                                                 |- warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+    |                                                 `- note: explicitly assign the capture list item to silence
+359 |                     // Session reliability gave up and the user chose Reconnect (docs/20 §3.12.11).
+360 |                     self?.sessions.removeAll { $0 === c }
+
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/ICAViewer/AppDelegate.swift:365:54: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+248 |         launching = true
+249 |         launcher?.setStatus(LauncherWindowController.opening(resource.name))
+250 |         Task { @MainActor in
+    |              |- note: 'self' implicitly strongly captured here
+    |              `- note: add 'self' as a capture list item to silence
+251 |             defer {
+252 |                 launching = false
+    :
+363 |                     self?.launch(resource, interactive: true)   // the user pressed Reconnect
+364 |                 }
+365 |                 controller.onAutoReconnect = { [weak self] c, giveUp in
+    |                                                      |- warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+    |                                                      `- note: explicitly assign the capture list item to silence
+366 |                     self?.beginAutoReconnect(c, resource: resource, giveUp: giveUp) ?? false
+367 |                 }
+
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/ICAViewer/AppDelegate.swift:369:54: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+248 |         launching = true
+249 |         launcher?.setStatus(LauncherWindowController.opening(resource.name))
+250 |         Task { @MainActor in
+    |              |- note: 'self' implicitly strongly captured here
+    |              `- note: add 'self' as a capture list item to silence
+251 |             defer {
+252 |                 launching = false
+    :
+367 |                 }
+368 |                 // A full desktop's window closed by the user: disconnect, as the stock client does (D139).
+369 |                 controller.onDesktopClosed = { [weak self] c in self?.disconnect(c) }
+    |                                                      |- warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+    |                                                      `- note: explicitly assign the capture list item to silence
+370 |                 controller.onParkedChanged = { [weak self] c in
+371 |                     self?.refreshSessionRows()
+
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/ICAViewer/AppDelegate.swift:370:54: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+248 |         launching = true
+249 |         launcher?.setStatus(LauncherWindowController.opening(resource.name))
+250 |         Task { @MainActor in
+    |              |- note: 'self' implicitly strongly captured here
+    |              `- note: add 'self' as a capture list item to silence
+251 |             defer {
+252 |                 launching = false
+    :
+368 |                 // A full desktop's window closed by the user: disconnect, as the stock client does (D139).
+369 |                 controller.onDesktopClosed = { [weak self] c in self?.disconnect(c) }
+370 |                 controller.onParkedChanged = { [weak self] c in
+    |                                                      |- warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+    |                                                      `- note: explicitly assign the capture list item to silence
+371 |                     self?.refreshSessionRows()
+372 |                     // No visible window left: the Connection Center lists the session with Show.
+
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/ICAViewer/AppDelegate.swift:381:62: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+248 |         launching = true
+249 |         launcher?.setStatus(LauncherWindowController.opening(resource.name))
+250 |         Task { @MainActor in
+    |              |- note: 'self' implicitly strongly captured here
+    |              `- note: add 'self' as a capture list item to silence
+251 |             defer {
+252 |                 launching = false
+    :
+379 |                 } else {
+380 |                     // Another connection of ours may have taken a waiting session back (docs/90 §9.6: no second relaunch).
+381 |                     controller.onAppWindowAppeared = { [weak self] _, _ in self?.autoReconnect.tickAll() }
+    |                                                              |- warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+    |                                                              `- note: explicitly assign the capture list item to silence
+382 |                 }
+383 |                 if ProcessInfo.processInfo.environment["ICAVIEWER_SELFTEST"] == "1" {
+
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/ICAViewer/AppDelegate.swift:398:39: warning: capture of 'controller' with non-Sendable type 'SessionController?' in a '@Sendable' closure [#SendableClosureCaptures]
+396 |                     // session without windows): end the hold the same way.
+397 |                     SessionController.timerQueue.asyncAfter(deadline: .now() + hold + 60) { [weak controller] in
+398 |                         guard let c = controller, !c.session.isClosed else { return }
+    |                                       `- warning: capture of 'controller' with non-Sendable type 'SessionController?' in a '@Sendable' closure [#SendableClosureCaptures]
+399 |                         vlog("hold deadline reached")
+400 |                         c.endHold()
+
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/ICAViewer/SessionController.swift:7:13: note: class 'SessionController' does not conform to the 'Sendable' protocol
+   5 | /// One running ICA session: wires the session's engines to NSWindows. Engine callbacks arrive on the
+   6 | /// session queue and are hopped to the main thread here; everything in this class runs on main.
+   7 | final class SessionController: NSObject {
+     |             `- note: class 'SessionController' does not conform to the 'Sendable' protocol
+   8 |     let name: String
+   9 |     let session: ICASession
+
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/ICAViewer/AppDelegate.swift:643:57: warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+636 |             Set((self?.localConnections() ?? []).map(\.clientName) + [SessionDirectory.defaultClientName])
+637 |         }
+638 |         Task { @MainActor in
+    |              |- note: 'self' implicitly strongly captured here
+    |              `- note: add 'self' as a capture list item to silence
+639 |             let offered = await ReconnectOffer.eligible(client, clientNames: names())
+640 |             vlog("reconnect offer: \(offered.count) disconnected session(s) can be reconnected")
+641 |             guard !offered.isEmpty, let launcher else { return }
+642 |             let apps = offered.map { $0.appNames.map(displayName).joined(separator: ", ") }
+643 |             launcher.offerReconnect(apps: apps) { [weak self] choice, dontAsk in
+    |                                                         |- warning: 'weak' ownership of capture 'self' differs from implicitly-captured strong reference in outer scope [#ImplicitStrongCapture]
+    |                                                         `- note: explicitly assign the capture list item to silence
+644 |                 if dontAsk {
+645 |                     ReconnectAtStart.stored = .never
+
+[#ImplicitStrongCapture]: <https://docs.swift.org/compiler/documentation/diagnostics/implicit-strong-capture>
+[#SendableClosureCaptures]: <https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures>
+[286 / 328] ICAViewer-product
+[286 / 337]
+[288 / 337]
+[289 / 337] ICAViewer-product
+[298 / 337] ICAViewer-product
+[299 / 337] AppHostKitTests-product
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Tests/ICAKitTests/Security/L02TLSFloorTests.swift:15:93: warning: 'TLSv10' was deprecated in macOS 12.0: Use tls_protocol_version_TLSv12 or tls_protocol_version_TLSv13 instead. [#DeprecatedDeclaration]
+13 |         sec_protocol_options_set_min_tls_protocol_version(floor12.securityProtocolOptions, .TLSv12)
+14 |         let floor10 = NWProtocolTLS.Options()
+15 |         sec_protocol_options_set_min_tls_protocol_version(floor10.securityProtocolOptions, .TLSv10)
+   |                                                                                             `- warning: 'TLSv10' was deprecated in macOS 12.0: Use tls_protocol_version_TLSv12 or tls_protocol_version_TLSv13 instead. [#DeprecatedDeclaration]
+16 |         #expect(sec_protocol_options_are_equal(ours, floor12.securityProtocolOptions))
+17 |         #expect(!sec_protocol_options_are_equal(ours, floor10.securityProtocolOptions))
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+[300 / 337] ICAKitTests-product
+[305 / 337] ICAKitTests-product
+[306 / 337] ICAKitTests-product
+[309 / 337] ICAKitTests-product
+[313 / 337] ICAKitTests-product
+[314 / 337] AppHostKitTests-product
+[316 / 337] AppHostKitTests-product
+[317 / 337] AppHostKitTests-product
+[319 / 337] AppHostKitTests-product
+[319 / 337] AllIncludingTests
+[321 / 337] ICAViewer-product
+[321 / 337] AppHostKitTests-product
+[323 / 337] icactl-product
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Sources/icactl/main.swift:135:13: warning: variable 'logon' was never mutated; consider changing to 'let' constant [#VariableNeverMutated]
+ 133 |     }
+ 134 |     do {
+ 135 |         var logon = GatewayLogon(http: http, base: gateway)
+     |             `- warning: variable 'logon' was never mutated; consider changing to 'let' constant [#VariableNeverMutated]
+ 136 |         // Native mode needs /cgi/setclient?wica too: until it is called the gateway answers 404 for every
+ 137 |         // /Citrix/… path (docs/15 §1.1, live 2026-11-13). ICA_SKIP_SETCLIENT=1 skips it (GatewayLogon default).
+
+[#VariableNeverMutated]: <https://docs.swift.org/compiler/documentation/diagnostics/variable-never-mutated>
+[325 / 337] AppHostKitTests-product
+[329 / 337] icactl-product
+[331 / 337] ICAKitTests-product
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Tests/ICAKitTests/URLRedirectionTests.swift:285:24: warning: reference to captured var 'resumed' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+283 |             var resumed = false
+284 |             listener.stateUpdateHandler = { [listener] state in
+285 |                 guard !resumed else { return }
+    |                        `- warning: reference to captured var 'resumed' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+286 |                 switch state {
+287 |                 case .ready: resumed = true; c.resume(returning: listener.port?.rawValue ?? 0)
+
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Tests/ICAKitTests/URLRedirectionTests.swift:287:30: warning: mutation of captured var 'resumed' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+285 |                 guard !resumed else { return }
+286 |                 switch state {
+287 |                 case .ready: resumed = true; c.resume(returning: listener.port?.rawValue ?? 0)
+    |                              `- warning: mutation of captured var 'resumed' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+288 |                 case .failed(let e): resumed = true; c.resume(throwing: e)
+289 |                 default: break
+
+/Users/jan/src/ica-roadmap-public-hosted-clipboard/Tests/ICAKitTests/URLRedirectionTests.swift:288:38: warning: mutation of captured var 'resumed' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+286 |                 switch state {
+287 |                 case .ready: resumed = true; c.resume(returning: listener.port?.rawValue ?? 0)
+288 |                 case .failed(let e): resumed = true; c.resume(throwing: e)
+    |                                      `- warning: mutation of captured var 'resumed' in concurrently-executing code; this is an error in the Swift 6 language mode [#SendableClosureCaptures]
+289 |                 default: break
+290 |                 }
+
+[#SendableClosureCaptures]: <https://docs.swift.org/compiler/documentation/diagnostics/sendable-closure-captures>
+[333 / 337] ICAKitTests-product
+Build complete! (84,47 Sek.)
+◇ Test run started.
+↳ Testing Library Version: 2403
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite ClipboardFileWaitTests started.
+◇ Test itemsBecomeReadyAsTheirFilesArrive() started.
+◇ Test failuresAndTimeoutsEndTheWait() started.
+✔ Test failuresAndTimeoutsEndTheWait() passed after 0.011 seconds.
+✔ Test itemsBecomeReadyAsTheirFilesArrive() passed after 0.023 seconds.
+✔ Suite ClipboardFileWaitTests passed after 0.023 seconds.
+✔ Test run with 2 tests in 1 suite passed after 0.023 seconds.

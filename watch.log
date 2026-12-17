@@ -1,0 +1,26 @@
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push less than a minute ago
+
+Refreshing run status every 20 seconds. Press Ctrl+C to quit.
+
+* main gate · 50070945838
+Triggered via push less than a minute ago
+
+JOBS
+* gate (ID 154389241247)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run actions/setup-python@v5
+  * Run cachix/install-nix-action@v31
+  * Run the gate's commands
+  * Post Run actions/setup-python@v5
+  * Post Run actions/checkout@v4
+✓ linux in 29s (ID 154389243534)
+  ✓ Set up job
+  ✓ Run actions/checkout@v4
+  ✓ Run cachix/install-nix-action@v31
+  ✓ Run result=$(scripts/rust-gate hosted)
+  ✓ Post Run actions/checkout@v4
+  ✓ Complete job
