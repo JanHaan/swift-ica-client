@@ -1,0 +1,78 @@
+{
+  "name": "R1.30",
+  "kind": "item",
+  "worktree": "/Users/jan/src/ica-roadmap-public-r1-30",
+  "branch": "r1-30",
+  "base": "56d5cc6cf6472b2a41207dd9296f3505fe9fb301",
+  "started": "2026-12-17T13:14Z",
+  "reserved": {
+    "decision": [
+      46,
+      55
+    ],
+    "row": [
+      44,
+      53
+    ],
+    "question": [
+      42,
+      51
+    ]
+  },
+  "gates": [
+    {
+      "commit": "c0928240222f451bd499f4e618b700693b296e05",
+      "tree": "018974aea251364d71ae6758fd01a9e0b1f27f0e",
+      "passed": true,
+      "commands": [
+        "python3 check.py",
+        "python3 -m unittest discover -s scripts/tests",
+        "python3 scripts/platform_gate.py",
+        "swift build",
+        "swift test"
+      ],
+      "log": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.30/runs/gate-c0928240222f-1.log",
+      "at": "2026-12-17T13:36Z"
+    }
+  ],
+  "clone": "MacBook-Pro-von-Jan.local:/Users/jan/src/ica-roadmap-public",
+  "reviews": [
+    {
+      "commit": "4d7c3e8e3ebcec039f9fa0583486cc79e9bd631c",
+      "change": "0bb352d4fa4e46807be300ad81f21f8541b04e2a",
+      "passed": true,
+      "by": "codex-gpt-6.3-astra-medium",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.30/reviews/1.md",
+      "at": "2026-12-17T13:19Z"
+    },
+    {
+      "commit": "4d7c3e8e3ebcec039f9fa0583486cc79e9bd631c",
+      "change": "0bb352d4fa4e46807be300ad81f21f8541b04e2a",
+      "passed": true,
+      "by": "claude-opus-5-5-medium",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.30/reviews/2.md",
+      "at": "2026-12-17T13:19Z"
+    },
+    {
+      "commit": "c0928240222f451bd499f4e618b700693b296e05",
+      "change": "e86b6331bdde7280e17dfe59cc22b1422d5ccbdc",
+      "passed": true,
+      "by": "codex-gpt-6.3-astra-medium",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.30/reviews/3.md",
+      "at": "2026-12-17T13:32Z"
+    },
+    {
+      "commit": "c0928240222f451bd499f4e618b700693b296e05",
+      "change": "e86b6331bdde7280e17dfe59cc22b1422d5ccbdc",
+      "passed": true,
+      "by": "claude-opus-5-5-medium",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/R1.30/reviews/4.md",
+      "at": "2026-12-17T13:32Z"
+    }
+  ],
+  "promoted": {
+    "commit": "c0928240222f451bd499f4e618b700693b296e05",
+    "via": "R1.30",
+    "at": "2026-12-17T13:36Z"
+  }
+}

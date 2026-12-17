@@ -1,0 +1,19 @@
+- 2026-12-17T13:14Z started from 56d5cc6cf647 in /Users/jan/src/ica-roadmap-public-r1-30
+- 2026-12-17T13:15Z Verified worktree, branch and base. Use test-only Cargo cdylib example and synchronous borrowed bytes callback for direct comparison with ICAKit across shared synthetic cases. Mac rust-gate runs filtered Swift integration with fresh library before cleanup. Coordinate scripts/rust-gate changes on merge after R1.40.
+- 2026-12-17T13:16Z Simplified ABI to caller-owned disjoint byte buffers with signed length/error result instead of a callback. Rust drops all temporary state on return. Reuse fixture formatter, preserve planner failures as comparable outputs.
+- 2026-12-17T13:17Z Locked Nix Cargo example build and launch test passed. Mac worker requires a completion marker because SwiftPM can succeed with zero matches. Both scripts.tests.test_platform_gate controls and check.py passed. No product behavior change or register trigger.
+- 2026-12-17T13:17Z Filtered sharedLaunchRouting and rustPlannerIntegration passed with the locally built library. swift build passed. R1 phase claim remains pending Linux demonstration and matching checks.
+- 2026-12-17T13:18Z MANAGER READY for gate slot after hosted-swift and R1.40. Local swift build and full swift test with Rust loaded passed (997 + 95), closing check passed, initial reviews underway 4d7c3e8. Will wait for explicit slot before token and merge, then renew both reviews. Please journal slot and phase evidence when ready.
+- 2026-12-17T13:19Z review by codex-gpt-6.3-astra-medium: passed on 4d7c3e8e3ebc, findings /Users/jan/src/ica-roadmap-public/.git/items/R1.30/reviews/1.md
+- 2026-12-17T13:19Z review by claude-opus-5-5-medium: passed on 4d7c3e8e3ebc, findings /Users/jan/src/ica-roadmap-public/.git/items/R1.30/reviews/2.md
+- 2026-12-17T13:19Z Initial fresh Claude and Codex PASS. scripts/rust-gate mac succeeded for tree 3725acc8ed1e654484fa0180695d3734b42bd3ba including filtered rustPlannerIntegration. Keychain test skipped in full Swift run. Awaiting explicit slot.
+- 2026-12-17T13:27Z MANAGER READY: R1.40 now on main. hosted-tests holds token. Please send explicit R1.30 slot when available and indicate delivery method for matching NixOS receipt.
+- 2026-12-17T13:30Z Explicit manager slot after hosted-tests. Merged main, regenerated conflicting decisions index. Verified Linux and flake bytes unchanged from 896a791 demonstration confirmed by manager. Dated R1 claim subject to matching Mac and NixOS gate before promotion.
+- 2026-12-17T13:32Z review by codex-gpt-6.3-astra-medium: passed on c0928240222f, findings /Users/jan/src/ica-roadmap-public/.git/items/R1.30/reviews/3.md
+- 2026-12-17T13:32Z review by claude-opus-5-5-medium: passed on c0928240222f, findings /Users/jan/src/ica-roadmap-public/.git/items/R1.30/reviews/4.md
+- 2026-12-17T13:32Z MANAGER READY refs/process/candidates/r1-30 SHA c0928240222f451bd499f4e618b700693b296e05 tree 018974aea251364d71ae6758fd01a9e0b1f27f0e fresh Claude and Codex PASS. Please run NixOS gate and send verified receipt.
+- 2026-12-17T13:33Z Manager verified scripts/rust-gate linux exit 0 for c0928240222f451bd499f4e618b700693b296e05 on pcob0363. Tree matches 018974aea251364d71ae6758fd01a9e0b1f27f0e. NixOS log directory r1-30-nixos.hiAcQuMb.
+- 2026-12-17T13:36Z gate passed on c0928240222f, log /Users/jan/src/ica-roadmap-public/.git/items/R1.30/runs/gate-c0928240222f-1.log
+- 2026-12-17T13:36Z R1 phase evidence confirmed: matching NixOS and Mac tree 018974aea251364d71ae6758fd01a9e0b1f27f0e passed, filtered Swift rustPlannerIntegration passed, niri demonstration recorded with unchanged Linux sources. Full Swift gate reported 999 and 95, skipped separate integration and keychain as expected.
+- 2026-12-17T13:36Z promoted to main at c0928240222f via R1.30
+- 2026-12-17T13:37Z finished: worktree and branch removed
