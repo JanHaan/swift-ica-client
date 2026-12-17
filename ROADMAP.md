@@ -176,7 +176,10 @@ synthetic cases in `rust/tests/launch.txt`. The tests `shared_launch_routing`
 and `sharedLaunchRouting` check endpoints, framing, TLS, encryption,
 requested and effective EDT modes, targets and failures with isolated
 switches. The markedColon and canonicalTicket cases pin Swift character
-boundaries and semicolon equivalence. Both rejected a changed route for `plain` and passed on restore.
+boundaries and semicolon equivalence. Both rejected a changed route for
+`plain` and passed on restore. The NixOS gate now keeps the HTTPS proxy
+for the locked fetch. `test_worker_limits_https_proxy_to_linux_fetch`
+checks isolation and failure output.
 
 ### R1.30 — Exercise Rust from the Mac app
 
