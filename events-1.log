@@ -9,3 +9,6 @@
 2026-12-17T12:52Z Verified new NixOS gate logs and receipt for reviewed 3b7be8a5. Sent to Mac.
 2026-12-17T12:57Z Verified R1.10 promotion against gate logs, note and GitHub main 3b7be8a5
 2026-12-17T12:57Z Verified Mac start report and dispatched R1.20 and R1.40 with ordered gates
+2026-12-17T13:03Z Verified R1.10 done report and hosted run against baseline. SR-4 and SR-5 open.
+2026-12-17T13:03Z Routed preexisting hosted compiler failures to hosted-swift with both reviews.
+2026-12-17T13:03Z Verified and relayed isolated niri demo on 896a791 including pixels, trace and exit.
