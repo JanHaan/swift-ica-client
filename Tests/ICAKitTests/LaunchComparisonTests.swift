@@ -49,6 +49,6 @@ private func summary(_ file: ICAFile, _ env: [String: String]) throws -> String 
             env[String(fields[0])] = String(fields[1])
         }
         let actual = try summary(file, env)
-        #expect(actual == parts[3], "\(parts[0])")
+        #expect(actual.utf8.elementsEqual(parts[3].utf8), "\(parts[0])")
     }
 }

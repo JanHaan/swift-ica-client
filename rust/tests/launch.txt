@@ -28,3 +28,4 @@ gatewayHost|Address=vda,SSLProxyHost=gw,SSLEnable=on,CGPSecurityTicket=on||gatew
 gatewayRaw|Address=;STA;demo:1555,SSLProxyHost=gw:8443,SSLEnable=on|ICA_DIRECT_TLS_SOCKS=0|gateway gw:8443 tls socks=;STA;demo:1555/-/- basic off off -
 unicode|Address=abcdefghijklmnopqrstuvé||direct abcdefghijklmnopqrstuvé:1494 tcp raw basic off off -
 markedColon|Address=vda:́x||direct vda:́x:1494 tcp raw basic off off -
+canonicalTicket|Address=vda;x||badAddress

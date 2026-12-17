@@ -171,12 +171,12 @@ Exit evidence: both implementations agree on shared direct, gateway,
 raw ICA, CGP, TLS and UDP policy cases, including missing and invalid
 fields. A deliberately changed expectation fails the comparison.
 
-Done: The Rust launch planner and unchanged Swift planner share 29
+Done: The Rust launch planner and unchanged Swift planner share 30
 synthetic cases in `rust/tests/launch.txt`. The tests `shared_launch_routing`
 and `sharedLaunchRouting` check endpoints, framing, TLS, encryption,
 requested and effective EDT modes, targets and failures with isolated
-switches. The markedColon case pins Swift character boundaries in malformed
-addresses. Both rejected a changed route for `plain` and passed on restore.
+switches. The markedColon and canonicalTicket cases pin Swift character
+boundaries and semicolon equivalence. Both rejected a changed route for `plain` and passed on restore.
 
 ### R1.30 — Exercise Rust from the Mac app
 

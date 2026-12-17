@@ -111,13 +111,15 @@ public, so check the preview before you submit. ICAViewer also keeps a local log
 The Swift app still builds with Xcode alone. The shared core under
 `rust/` includes a pure launch planner. Use Nix with flakes
 on both hosts. The repository locks nixpkgs and Cargo dependencies.
+The gate needs crates.io access for Unicode segmentation, which lets Rust
+count ticket characters like Swift even when they contain combining marks.
 For a clean local Rust build and test of the committed tree, run
 `scripts/rust-gate mac` on macOS or `scripts/rust-gate linux` on NixOS.
 
 Compare routing with `swift test --filter sharedLaunchRouting` on macOS
 and `cargo test --locked --manifest-path rust/Cargo.toml --test launch`
 in the Nix shell. Both check `rust/tests/launch.txt`. Each row supplies
-comma-separated launch fields, explicit environment switches (empty
+unique comma-separated launch fields, explicit environment switches (empty
 for baseline), and one expected result. Use synthetic data only. Test
 failures can display ticket and password fields. To check the comparison,
 change the expected route for `plain` to `gateway`, rerun both commands
