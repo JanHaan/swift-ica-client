@@ -65,19 +65,43 @@ fn number(value: &str) -> Option<u16> {
     }
 }
 
+// Swift splits on Character boundaries. A colon with an attached
+// combining mark, for instance, is part of the name, not a port separator.
+fn split_character<'a>(s: &'a str, separator: &'static str) -> impl Iterator<Item = &'a str> {
+    let mut start = 0;
+    s.grapheme_indices(true)
+        .filter_map(move |(i, g)| (g == separator).then_some((i, g.len())))
+        .chain(std::iter::once((s.len(), 0)))
+        .map(move |(i, len)| {
+            let field = &s[start..i];
+            start = i + len;
+            field
+        })
+}
+
+fn last_port(s: &str) -> Option<(&str, u16)> {
+    let (i, _) = s.grapheme_indices(true).rfind(|(_, g)| *g == ":")?;
+    Some((&s[..i], number(&s[i + 1..])?))
+}
+
 fn endpoint(text: &str, default: u16) -> Endpoint<'_> {
     let host = trimmed(text);
-    if let Some((host, rest)) = host.strip_prefix('[').and_then(|s| s.split_once(']')) {
-        let port = rest.strip_prefix(':').and_then(number).unwrap_or(default);
-        return Endpoint { host, port };
-    }
-    if let Some((name, suffix)) = host.split_once(':') {
-        if !suffix.contains(':') {
+    if host.graphemes(true).next() == Some("[") {
+        if let Some((i, _)) = host.grapheme_indices(true).find(|(_, g)| *g == "]") {
+            let rest = &host[i + 1..];
+            let port = rest.strip_prefix(':').and_then(number).unwrap_or(default);
             return Endpoint {
-                host: name,
-                port: number(suffix).unwrap_or(default),
+                host: &host[1..i],
+                port,
             };
         }
+    }
+    let mut parts = split_character(host, ":");
+    if let (Some(name), Some(suffix), None) = (parts.next(), parts.next(), parts.next()) {
+        return Endpoint {
+            host: name,
+            port: number(suffix).unwrap_or(default),
+        };
     }
     Endpoint {
         host,
@@ -86,19 +110,35 @@ fn endpoint(text: &str, default: u16) -> Endpoint<'_> {
 }
 
 fn ticket(address: &str) -> bool {
-    address.contains([';', ' '])
-        || (!address.contains(['.', ':'])
-            && !address.starts_with('[')
-            && address.graphemes(true).count() >= 24)
+    let mut bare = address.graphemes(true).next() != Some("[");
+    let mut count = 0;
+    for g in address.graphemes(true) {
+        match g {
+            ";" | " " => return true,
+            "." | ":" => bare = false,
+            _ => {}
+        }
+        count += 1;
+    }
+    bare && count >= 24
 }
 
 fn secure_level(value: &str) -> bool {
     let lower = value.to_ascii_lowercase();
-    lower.contains("rc5")
-        || lower.contains("secureica")
-        || ["-0", "-40", "-56", "-128"]
-            .iter()
-            .any(|suffix| lower.ends_with(suffix))
+    let mut chars = lower.graphemes(true);
+    while let Some(c) = chars.next() {
+        let suffix = match c {
+            "r" => "c5",
+            "s" => "ecureica",
+            _ => continue,
+        };
+        if chars.clone().take(suffix.len()).eq(suffix.graphemes(true)) {
+            return true;
+        }
+    }
+    ["-0", "-40", "-56", "-128"]
+        .iter()
+        .any(|suffix| lower.ends_with(suffix))
 }
 
 pub fn plan<'a>(fields: &Fields<'a>, env: &Fields<'_>) -> Result<Plan<'a>, Failure<'a>> {
@@ -133,10 +173,7 @@ pub fn plan<'a>(fields: &Fields<'a>, env: &Fields<'_>) -> Result<Plan<'a>, Failu
                     ticket: Some(address),
                 }
             } else {
-                let (host, port) = address
-                    .rsplit_once(':')
-                    .and_then(|(h, p)| number(p).map(|p| (h, p)))
-                    .unwrap_or((address, 1494));
+                let (host, port) = last_port(address).unwrap_or((address, 1494));
                 socks(Endpoint { host, port })
             };
             return Ok(Plan {
@@ -229,7 +266,7 @@ pub struct Choice<'a> {
 }
 
 fn ipv4(host: &str) -> Option<[u8; 4]> {
-    let mut parts = host.split('.');
+    let mut parts = split_character(host, ".");
     let mut bytes = [0; 4];
     for byte in &mut bytes {
         *byte = number(parts.next()?)?.try_into().ok()?;
@@ -238,15 +275,12 @@ fn ipv4(host: &str) -> Option<[u8; 4]> {
 }
 
 fn udp_endpoint(text: &str) -> Option<Endpoint<'_>> {
-    let (host, port) = text.rsplit_once(':')?;
+    let (host, port) = last_port(text)?;
     let host = host.trim_matches(['[', ']']);
     if host.is_empty() {
         return None;
     }
-    Some(Endpoint {
-        host,
-        port: number(port)?,
-    })
+    Some(Endpoint { host, port })
 }
 
 pub fn choose<'a>(fields: &Fields<'a>, plan: &Plan<'a>, env: &Fields<'_>) -> Choice<'a> {
@@ -277,7 +311,7 @@ pub fn choose<'a>(fields: &Fields<'a>, plan: &Plan<'a>, env: &Fields<'_>) -> Cho
         }
         udp
     };
-    if peer.host.contains(':') {
+    if peer.host.graphemes(true).any(|g| g == ":") {
         return tcp;
     }
     if let Some(port) = env.get("ICA_EDT_PORT").and_then(|s| number(s)) {
@@ -285,7 +319,7 @@ pub fn choose<'a>(fields: &Fields<'a>, plan: &Plan<'a>, env: &Fields<'_>) -> Cho
     }
     let address_ip = fields
         .get("Address")
-        .and_then(|s| s.split(':').find(|s| !s.is_empty()))
+        .and_then(|s| split_character(s, ":").find(|s| !s.is_empty()))
         .and_then(ipv4);
     let target = EdtTarget {
         endpoint: peer,
