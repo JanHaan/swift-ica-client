@@ -13,4 +13,4 @@ ICAViewer presents published Windows apps as native macOS windows. See [README](
 
 ICAKit implements the protocol, ICAViewer presents windows and AppHostKit supports per-app Dock identities. See Package.swift for target boundaries.
 
-The migration starts at 0.11.5 (e2f1b16). Earlier decision references in the Swift sources predate the template records. Discuss objectives before opening a phase.
+The migration starts at 0.11.5 (e2f1b16). See the [architecture guide](docs/architecture.md) and [historical decision index](docs/legacy-decisions.md) for the original evidence and its limits.
