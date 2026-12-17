@@ -11,3 +11,7 @@ See the [feature matrix](../FEATURES.md) for supported environments and limitati
 The [offline Wayland demo](../README.md#offline-wayland-demo) opens a
 synthetic resource in a native GTK window and displays input counts.
 It makes no ICA connection.
+
+The [direct terminal planners](../README.md#direct-store-planning) use
+Rust to select a resource and prepare a launch plan on Mac and Linux.
+They stop before connecting to the application. Coverage is synthetic.

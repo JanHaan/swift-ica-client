@@ -20,3 +20,10 @@ opens a window and delivers one synthetic blue and amber frame. The
 session counts key presses and pointer clicks after delivery. Closing
 discards the frame and ends input. See `test_event_order`,
 `test_cleanup` and `test_idle_source_ownership` in `scripts/tests/test_linux_shell.py`.
+
+[0030] The direct terminal planners use one shared Rust conversation
+to sign in, list launchable resources and plan the selected application.
+They accept HTTPS stores with a single standard ExplicitForms password
+form. They refuse redirects and gateway plans. Errors omit credentials,
+tickets and server messages. See `direct_store` and
+`failures_stop_without_echo_or_resubmission` in `rust/tests/store.rs`.

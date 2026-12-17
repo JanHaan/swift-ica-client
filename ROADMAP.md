@@ -38,7 +38,7 @@ exit evidence:
 ```text
 ### R2.10 — Title
 
-Status: active
+Status: planned
 Depends on: R1.20
 
 What the item does, in a paragraph or two.
@@ -235,8 +235,9 @@ until the demonstration can run. Both Mac routes are required.
 
 ### R2.10 — Launch through direct StoreFront
 
-Status: planned
+Status: blocked
 Depends on: R1.30, R1.40
+Blocked because: Maintainer demonstration of Linux direct and both Mac routes is pending.
 
 Implement direct sign-in, enumeration and launch in Rust. Exercise the
 same core from both frontends. Preserve the existing Mac gateway route.

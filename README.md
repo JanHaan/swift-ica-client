@@ -111,7 +111,7 @@ public, so check the preview before you submit. ICAViewer also keeps a local log
 The Swift app still builds with Xcode alone. The shared core under
 `rust/` includes a pure launch planner. Use Nix with flakes
 on both hosts. The repository locks nixpkgs and Cargo dependencies.
-The gate needs crates.io access for Unicode segmentation, which lets Rust
+The gate needs crates.io access for HTTPS, XML, JSON and Unicode segmentation, which lets Rust
 count ticket characters like Swift even when they contain combining marks.
 For a clean local Rust build and test of the committed tree, run
 `scripts/rust-gate mac` on macOS or `scripts/rust-gate linux` on NixOS.
@@ -195,6 +195,23 @@ CITRIX_DOMAIN=...           # optional
 
 `.session/` holds cookies, launch files and captures. It is git-ignored and must never be shared:
 it contains session tickets and screen content.
+
+## Direct store planning
+
+Build the helper in the pinned shell with
+`cargo build --locked --manifest-path rust/Cargo.toml --bin direct`
+using the default target directory. From this trusted checkout, run
+`python3 linux/direct.py` on Linux or `swift run icactl direct-plan` on Mac.
+Enter the full HTTPS Receiver for Web site URL with its store path,
+the username (use `DOMAIN\user` for a domain selector) and the password
+at the terminal prompts. Select a resource by number. The command confirms
+a direct plan and exits before session setup. Existing Mac sign-in and
+gateway paths are unchanged.
+
+This experimental path requires a trusted certificate, a standard single
+password form and relative Resources launch paths. It has synthetic
+coverage only. The platform worker builds a scripted Rust store and tests
+the Python picker on both platforms and the Swift picker on Mac.
 
 ## Offline Wayland demo
 

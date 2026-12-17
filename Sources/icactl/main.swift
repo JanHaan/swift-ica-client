@@ -5,6 +5,30 @@ import ICAKit
 
 let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
     .deletingLastPathComponent()
+if CommandLine.arguments.dropFirst().first == "direct-plan" {
+    print("HTTPS store URL > ", terminator: "")
+    guard let site = readLine() else { fail("Missing store") }
+    print("User > ", terminator: "")
+    guard let user = readLine() else { fail("Missing user") }
+    var buffer = [CChar](repeating: 0, count: 4096)
+    guard readpassphrase("Password > ", &buffer, buffer.count, RPP_REQUIRE_TTY) != nil else {
+        fail("Password entry requires a terminal")
+    }
+    do {
+        let plan = try DirectPlanner.plan(helper: root.appendingPathComponent("rust/target/debug/direct"),
+                                          site: site, user: user, password: String(cString: buffer)) { names in
+            for (index, name) in names.enumerated() {
+                print(index + 1, name.unicodeScalars.map { $0.escaped(asASCII: true) }.joined())
+            }
+            print("Resource number > ", terminator: "")
+            guard let line = readLine(), let number = Int(line), number > 0 else { return nil }
+            return number - 1
+        }
+        print(plan.description)
+        exit(0)
+    } catch { fail("Direct planning failed") }
+}
+
 let envPath = ProcessInfo.processInfo.environment["ICA_ENV"] ?? root.appendingPathComponent(".env").path
 let sessionDir = root.appendingPathComponent(".session")
 
