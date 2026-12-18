@@ -5,3 +5,15 @@
 2026-12-17T14:05Z Verified hosted-clipboard promotion 1bcfc190 on matching Mac and Linux gate logs and note, filtered and full clipboard tests passed. Tracking Actions 50070945838.
 2026-12-17T14:37Z Verified hosted-clipboard report and GitHub capacity cancellations, monitoring attempt 3 on 1bcfc190.
 2026-12-17T14:49Z Verified hosted 50070945838 attempt 3 on 1bcfc190, both jobs passed including both clipboard cases. Only R2.10 live demonstrations outstanding.
+2026-12-17T15:20Z Verified synthetic Linux loopback HTTPS report on b3662a8, 8 cases passed using actual helper and picker, evidence ~/.local/state/r210-stream.SkJeWxDe/.
+2026-12-17T15:21Z Verified actual Mac CLI synthetic HTTPS success and rejection logs, helper output and 35 filtered gateway tests, candidate b3662a8. Only live acceptance remains.
+2026-12-17T21:00Z Recorded maintainer route update. Mac direct unavailable, gateway tentative, Linux direct pending. No change to acceptance criteria.
+2026-12-17T21:02Z Read-only epycmicro inventory reports all three lab guests off and bridge operationally down. No VM starts. Maintainer weighing optional Mac direct or local farm.
+2026-12-17T21:04Z Verified Q-62 local question and register, lab preflight and final off status. No live run or waiver. Candidate preserved.
+2026-12-18T07:38Z Maintainer demonstrated live Linux direct sign-in, enumeration and launch planning. Matched b3662a8 clean demo and both checksums. Mac direct decision outstanding.
+2026-12-18T07:40Z Verified updated R2.10 partial report after shared journal and report sync. Live Linux pass recorded, Q-62 pending.
+2026-12-18T07:42Z Maintainer agreed to proceed on Q-62 recommendation in context, recording verbatim via mac-acceptance. No new Mac live run.
+2026-12-18T07:50Z Verified mac-acceptance promoted e511508, matching gate logs and note.
+2026-12-18T07:50Z Verified mac-acceptance done report and archived owner, Actions 50251293065 running.
+2026-12-18T07:58Z Verified R2.10 promotion on matching tree d8a219ff and both platform receipts.
+2026-12-18T07:58Z Verified R2.10 done report, archived agent and dispatched R2.20.
