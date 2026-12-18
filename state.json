@@ -1,0 +1,62 @@
+{
+  "name": "mac-acceptance",
+  "kind": "work",
+  "worktree": "/Users/jan/src/ica-roadmap-public-mac-acceptance",
+  "branch": "mac-acceptance",
+  "base": "1bcfc1900b4dae24a399d2684cb5d0b87e35fe63",
+  "started": "2026-12-18T07:41Z",
+  "reserved": {
+    "decision": [
+      86,
+      95
+    ],
+    "row": [
+      84,
+      93
+    ],
+    "question": [
+      82,
+      91
+    ]
+  },
+  "gates": [
+    {
+      "commit": "e511508809b1c133e4a1d03595f0868b100482fe",
+      "tree": "0b2646076bec076ec3507ca3005ae8e31fea1356",
+      "passed": true,
+      "commands": [
+        "python3 check.py",
+        "python3 -m unittest discover -s scripts/tests",
+        "python3 scripts/platform_gate.py",
+        "swift build",
+        "swift test"
+      ],
+      "log": "/Users/jan/src/ica-roadmap-public/.git/items/done/mac-acceptance/runs/gate-e511508809b1-1.log",
+      "at": "2026-12-18T07:49Z"
+    }
+  ],
+  "clone": "MacBook-Pro-von-Jan.local:/Users/jan/src/ica-roadmap-public",
+  "reviews": [
+    {
+      "commit": "e511508809b1c133e4a1d03595f0868b100482fe",
+      "change": "84ba903d3082c70604b10674f14d61581228f867",
+      "passed": true,
+      "by": "claude-opus-5-5-medium",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/mac-acceptance/reviews/1.md",
+      "at": "2026-12-18T07:44Z"
+    },
+    {
+      "commit": "e511508809b1c133e4a1d03595f0868b100482fe",
+      "change": "84ba903d3082c70604b10674f14d61581228f867",
+      "passed": true,
+      "by": "gpt-6.3-astra-medium",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/mac-acceptance/reviews/2.md",
+      "at": "2026-12-18T07:44Z"
+    }
+  ],
+  "promoted": {
+    "commit": "e511508809b1c133e4a1d03595f0868b100482fe",
+    "via": "mac-acceptance",
+    "at": "2026-12-18T07:49Z"
+  }
+}

@@ -1,0 +1,12 @@
+- 2026-12-18T07:41Z started from 1bcfc1900b4d in /Users/jan/src/ica-roadmap-public-mac-acceptance
+- 2026-12-18T07:42Z Verified worktree, branch, merge base and supplied R2.10 export SHA-256 875dd0e51aad6b2d6227495ac45b362754cb2093edcbbde23b4697958f35b40e. Record historical gateway evidence separately from policy, leave statuses unchanged.
+- 2026-12-18T07:42Z Coordinated Q-62 ownership with R2.10. D-86 records the rule. No product, register activation or item status change. Live Mac direct alone is optional. Retain both synthetic Mac regressions.
+- 2026-12-18T07:44Z review by claude-opus-5-5-medium: passed on e511508809b1, findings /Users/jan/src/ica-roadmap-public/.git/items/mac-acceptance/reviews/1.md
+- 2026-12-18T07:44Z review by gpt-6.3-astra-medium: passed on e511508809b1, findings /Users/jan/src/ica-roadmap-public/.git/items/mac-acceptance/reviews/2.md
+- 2026-12-18T07:44Z Document invariants, prefix, answer and status checks passed. Retain historical wording and one-way decision citation per repository rules.
+- 2026-12-18T07:44Z MANAGER READY mac-acceptance individual NixOS gate requested for refs/process/candidates/mac-acceptance commit e511508809b1c133e4a1d03595f0868b100482fe tree 0b2646076bec076ec3507ca3005ae8e31fea1356. Both fresh reviews passed. Awaiting manager receipt.
+- 2026-12-18T07:45Z Manager supplied scripts/rust-gate linux exit 0 receipt. Matched commit and tree, transferred exact stdout with LF. Starting individual gate.
+- 2026-12-18T07:49Z gate passed on e511508809b1, log /Users/jan/src/ica-roadmap-public/.git/items/mac-acceptance/runs/gate-e511508809b1-1.log
+- 2026-12-18T07:49Z promoted to main at e511508809b1 via mac-acceptance
+- 2026-12-18T07:49Z Individual gate passed. Swift skipped keychainRoundTrip and rustPlannerIntegration in default run, planner passed separately. Verified remote main and gate note. Report saved.
+- 2026-12-18T07:49Z finished: worktree and branch removed
