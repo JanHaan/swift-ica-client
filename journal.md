@@ -1,3 +1,4 @@
 - 2026-12-18T07:58Z started from d8a219ff0d38 in /Users/jan/src/ica-roadmap-public-r2-20
 - 2026-12-18T07:59Z Base verified. Split real direct transport, WD, Thinwire and GTK work, keeping Mac unchanged and live evidence pending.
 - 2026-12-18T07:59Z Keep planner requests compatible. Interactive mode uses direct-only plan with native trust for TLS, no TLS fallback, and fresh CGP without resume. No logon data to GUI.
+- 2026-12-18T08:00Z WD: Swift requires V3 offer for VDA compatibility. Implement zero-power V3 and plain WD, only CTXTW 9, no HT or compression, fail closed on unsupported selections. Shared journal lock needs sandbox escalation.
