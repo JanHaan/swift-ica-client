@@ -71,7 +71,7 @@ class Loopback(unittest.TestCase):
                 sock.settimeout(5)
                 if mode.startswith("tls"):
                     sock = stack.enter_context(server.wrap_socket(
-                        sock, server_side=True, do_handshake_on_connect=False))
+                        sock, server_side=True, do_handshake_on_connect=False, suppress_ragged_eofs=False))
                 yield sock, child, send
             finally:
                 timer.cancel()
@@ -153,6 +153,13 @@ class Loopback(unittest.TestCase):
                             packet = size + exact(sock, int.from_bytes(size, "little"))
                         self.assertEqual(packet[3], opcode)
                     self.assertEqual(packet[3:], vectors["key"])
+                    if mode == "cgp":
+                        # A final framed monitor request and CGP FINISH in one
+                        # write. Its WD reply must precede both finish packets.
+                        sock.sendall(bytes([7, 10, 4, 0, 0, 63, 1, 1, 4, 3, 0, 2, 99]))
+                        self.assertEqual(read_packet(), bytes([4, 0, 0, 63, 1, 2]))
+                        self.assertEqual(exact(sock, 10), bytes([4, 4, 0, 2, 0, 4, 3, 0, 2, 0]))
+                        break
                     if generation:
                         break
                     # An in-band reset must clear readiness even without another INIT.
@@ -160,9 +167,11 @@ class Loopback(unittest.TestCase):
                     self.assertEqual(json.loads(child.stdout.readline()), {"reset": True})
                     self.assertEqual(read_packet() if mode.endswith("cgp") else exact(sock, 6),
                                      bytes([4, 0, 0, 5, 1, 2]))
-                send({"close": True})
-                if mode.endswith("cgp"):
+                if mode == "tls-cgp":
+                    child.stdin.close()
                     self.assertEqual(exact(sock, 5), bytes([4, 3, 0, 0, 0]))
+                elif mode != "cgp":
+                    send({"close": True})
                 self.assertEqual(json.loads(child.stdout.readline()), {"closed": True})
                 self.assertEqual(child.wait(timeout=4), 0)
                 self.assertEqual(sock.recv(1), b"")

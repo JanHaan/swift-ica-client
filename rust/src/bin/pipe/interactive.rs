@@ -100,11 +100,11 @@ pub fn connect(p: DirectPlan) -> io::Result<()> {
             socks(&mut tls, &host, port)?;
         }
         control.set_read_timeout(Some(TICK))?;
-        run(session, &mut tls, p.framing == "cgp")?;
+        let result = run(session, &mut tls, p.framing == "cgp");
         tls.conn.send_close_notify();
-        // WD or local close succeeded. The peer may have already closed.
+        // The peer may have already closed. Preserve the session outcome.
         let _ = tls.flush();
-        Ok(())
+        result
     } else {
         control.set_read_timeout(Some(TICK))?;
         run(session, tcp, p.framing == "cgp")
@@ -163,7 +163,9 @@ fn drive(
                     actions.extend(session.input(&event).map_err(|_| InvalidInput)?)
                 }
                 Ok(_) => continue,
-                Err(TryRecvError::Disconnected) => return Err(Interrupted.into()),
+                // An input pipe closed by its owner is a local disconnect.
+                Err(TryRecvError::Disconnected) if !started => return closed(&mut ui),
+                Err(TryRecvError::Disconnected) => actions.push(Action::Closed),
                 Err(TryRecvError::Empty) => break,
             }
             if matches!(actions.last(), Some(Action::Closed)) {
@@ -190,15 +192,13 @@ fn drive(
         let chunk = &buffer[..count];
         let data;
         let payload = if let Some(ch) = channel.as_mut() {
-            let Some(bytes) = ch.feed(chunk, &mut wire)? else {
-                return closed(&mut ui);
-            };
-            data = bytes;
+            data = ch.feed(chunk, &mut wire)?;
             &data[..]
         } else {
             chunk
         };
-        if payload.is_empty() {
+        let finishing = channel.as_ref().is_some_and(cgp::Channel::finishing);
+        if payload.is_empty() && !finishing {
             continue;
         }
         if !started {
@@ -209,7 +209,11 @@ fn drive(
             }
             started = true;
         }
-        for action in session.receive(payload).map_err(|_| InvalidData)? {
+        let mut actions = session.receive(payload).map_err(|_| InvalidData)?;
+        if finishing && !matches!(actions.last(), Some(Action::Closed)) {
+            actions.push(Action::Closed);
+        }
+        for action in actions {
             if matches!(action, Action::Reset) {
                 generation += 1;
                 deadline = Instant::now() + TIMEOUT;
@@ -263,8 +267,8 @@ fn emit(
             ui.write_all(&bytes)?;
         }
         Action::Closed => {
-            if channel.is_some() {
-                wire.write_all(&[4, 3, 0, 0, 0])?;
+            if let Some(ch) = channel {
+                ch.finish(wire)?;
             }
             wire.flush()?;
             closed(ui)?;

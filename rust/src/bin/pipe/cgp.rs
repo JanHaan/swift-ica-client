@@ -92,8 +92,21 @@ pub struct Channel {
     pending: Vec<u8>,
     stage: Stage,
     ack: u8,
+    peer_close: Option<u8>,
 }
 impl Channel {
+    pub fn finishing(&self) -> bool {
+        self.peer_close.is_some()
+    }
+
+    // Match ICASession: acknowledge a server finish and close our side,
+    // preserving the requested close type, but not the peer's reason.
+    pub fn finish(&self, out: &mut impl Write) -> io::Result<()> {
+        if let Some(kind) = self.peer_close {
+            out.write_all(&[4, 4, 0, kind, 0])?;
+        }
+        out.write_all(&[4, 3, 0, self.peer_close.unwrap_or(0), 0])
+    }
     pub fn connected(&self) -> bool {
         self.stage == Stage::Connected
     }
@@ -111,13 +124,13 @@ impl Channel {
         }
     }
     // Caller supplies bounded socket reads. Retain at most one incomplete packet.
-    pub fn feed(&mut self, chunk: &[u8], out: &mut impl Write) -> io::Result<Option<Vec<u8>>> {
+    pub fn feed(&mut self, chunk: &[u8], out: &mut impl Write) -> io::Result<Vec<u8>> {
         self.pending.extend(chunk);
         let mut rest = self.pending.as_slice();
         let mut data = Vec::new();
         if self.stage == Stage::Signature {
             if rest.len() < 7 {
-                return Ok(Some(data));
+                return Ok(data);
             }
             if take(&mut rest, 7)? != SIGNATURE {
                 return Err(InvalidData.into());
@@ -166,8 +179,11 @@ impl Channel {
                 }
                 5 => (),
                 3 if self.stage == Stage::Connected => {
-                    out.write_all(&[4, 4, 0, 0, 0])?;
-                    return Ok(None);
+                    // Defer both finish writes until WD has consumed preceding
+                    // data and emitted its responses, even for coalesced reads.
+                    self.peer_close = Some(p.first().copied().unwrap_or(0));
+                    self.pending.clear();
+                    return Ok(data);
                 }
                 _ => return Err(InvalidData.into()),
             }
@@ -178,7 +194,7 @@ impl Channel {
         }
         let used = self.pending.len() - rest.len();
         self.pending.drain(..used);
-        Ok(Some(data))
+        Ok(data)
     }
 }
 
@@ -198,7 +214,7 @@ mod tests {
         for b in SIGNATURE.iter().chain(&[
             5, 2, 0, 0, 0, 0, 5, 7, 0, 0, 0, 0, 7, 10, 127, 127, 73, 67, 65, 0,
         ]) {
-            data.extend(ch.feed(&[*b], &mut out).unwrap().unwrap());
+            data.extend(ch.feed(&[*b], &mut out).unwrap());
         }
         assert_eq!(out, vectors["open"]);
         assert_eq!(data, b"\x7f\x7fICA\0");
@@ -223,8 +239,29 @@ mod tests {
             ch.feed(&[3, 11, 0, 42], &mut out).unwrap();
         }
         assert!(out.ends_with(&[4, 5, 8, 2, 6]));
-        assert!(ch.feed(&[4, 3, 0, 0, 0], &mut out).unwrap().is_none());
-        assert!(out.ends_with(&[4, 4, 0, 0, 0]));
+        ch.finish(&mut out).unwrap();
+        assert!(out.ends_with(&[4, 3, 0, 0, 0]));
+    }
+
+    #[test]
+    fn data_before_finish_at_every_split() {
+        let bytes = [3, 10, 11, 12, 3, 11, 0, 13, 4, 3, 0, 2, 99];
+        for split in 0..=bytes.len() {
+            let mut ch = Channel {
+                stage: Stage::Connected,
+                ..Default::default()
+            };
+            let mut out = vec![];
+            let mut data = ch.feed(&bytes[..split], &mut out).unwrap();
+            if split < bytes.len() {
+                assert!(!ch.finishing());
+                data.extend(ch.feed(&bytes[split..], &mut out).unwrap());
+            }
+            assert_eq!(data, [11, 12, 13]);
+            assert!(ch.finishing() && out.is_empty());
+            ch.finish(&mut out).unwrap();
+            assert_eq!(out, [4, 4, 0, 2, 0, 4, 3, 0, 2, 0]);
+        }
     }
 
     #[test]
