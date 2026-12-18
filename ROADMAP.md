@@ -258,7 +258,7 @@ checks. Live Mac direct was not exercised.
 
 ### R2.20 — Complete an interactive session
 
-Status: planned
+Status: active
 Depends on: R2.10
 
 Connect to the selected application, negotiate the required channels,
