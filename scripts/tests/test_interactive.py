@@ -125,8 +125,43 @@ class InputTests(unittest.TestCase):
         self.events = []
         self.inputs = ui.Input(self.events.append)
 
+    def test_held_keys_need_release_after_reset(self):
+        self.inputs.ready = True
+        self.inputs.key(40, True)  # D held across reset
+        self.inputs.reset()
+        self.inputs.key(40, True)
+        self.inputs.key(38, True)  # A first pressed while blank
+        self.inputs.reset()  # repeated reset must preserve both
+        self.inputs.ready = True
+        self.inputs.release_buttons()  # cancelled pointer gesture
+        for _ in range(29):
+            self.inputs.key(40, True)
+            self.inputs.key(38, True)
+        self.inputs.key(40, False)
+        self.inputs.key(38, False)
+        self.assertEqual(self.events, [dict(key=32, down=True)])
+        self.inputs.key(40, True)
+        self.inputs.key(40, True)  # ordinary repeat still works
+        self.inputs.key(40, False)
+        self.assertEqual(self.events[1:], [dict(key=32, down=v) for v in (True, True, False)])
+
+    def test_release_while_blank_and_focus_recovery(self):
+        self.inputs.ready = True
+        self.inputs.key(40, True)
+        self.inputs.reset()
+        self.inputs.key(40, False)
+        self.inputs.key(38, True)
+        self.inputs.ready = True
+        self.inputs.key(40, True)
+        self.inputs.release()  # A may be released in a different window
+        self.inputs.key(38, True)
+        self.inputs.key(38, False)
+        self.assertEqual(self.events, [dict(key=k, down=d) for k, d in
+                                      [(32, True), (32, True), (32, False), (30, True), (30, False)]])
+
     def test_key_and_focus(self):
         self.inputs.key(38, True)
+        self.inputs.key(38, False)
         self.inputs.pointer(100, 100, 10, 10)
         self.inputs.ready = True
         self.inputs.key(999, True)

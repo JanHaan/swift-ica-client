@@ -52,18 +52,33 @@ class Input:
         self.emit = emit
         self.ready = False
         self.keys = set()
+        self.suppressed = set()
         self.buttons = self.x = self.y = 0
 
+    def reset(self):
+        # Auto-repeat produces more key-downs with the same physical code.
+        # The next desktop must not receive them, or the matching release.
+        self.ready = False
+        self.suppressed.update(self.keys)
+        self.keys.clear()
+        self.buttons = 0
+
     def key(self, code, down):
-        if not self.ready:
-            return
         evdev = code - 8
         scan = evdev if 1 <= evdev <= 83 or evdev in (86, 87, 88) else EXTENDED.get(evdev)
-        if scan is None or (not down and scan not in self.keys):
+        if scan is None:
             return
         if down:
+            if not self.ready:
+                self.suppressed.add(scan)
+                return
+            if scan in self.suppressed:
+                return
             self.keys.add(scan)
         else:
+            self.suppressed.discard(scan)
+            if scan not in self.keys:
+                return
             self.keys.remove(scan)
         self.emit(dict(key=scan, down=down))
 
@@ -82,6 +97,11 @@ class Input:
         for scan in sorted(self.keys):
             self.emit(dict(key=scan, down=False))
         self.keys.clear()
+        # The compositor can deliver the release to another window.
+        self.suppressed.clear()
+        self.release_buttons()
+
+    def release_buttons(self):
         if self.buttons:
             self.buttons = 0
             self.emit(dict(x=self.x, y=self.y, buttons=0))
@@ -193,9 +213,7 @@ def run(child, display):
         elif deadline is None:
             if current != generation:
                 generation = current
-                inputs.ready = False
-                inputs.keys.clear()
-                inputs.buttons = 0
+                inputs.reset()
                 surface = None
                 canvas.queue_draw()
                 window.set_title("ICAViewer — Connecting")
@@ -232,7 +250,7 @@ def run(child, display):
     clicks = Gtk.GestureClick(button=0)
     clicks.connect("pressed", lambda g, n, x, y: pointer(x, y, g.get_current_button(), True))
     clicks.connect("released", lambda g, n, x, y: pointer(x, y, g.get_current_button()))
-    clicks.connect("cancel", lambda g, sequence: inputs.release())
+    clicks.connect("cancel", lambda g, sequence: inputs.release_buttons())
     canvas.add_controller(clicks)
     window.connect("notify::is-active", focus)
     window.connect("close-request", close)
