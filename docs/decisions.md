@@ -13,3 +13,4 @@ A decision is a rule that was a choice: what was chosen, the alternative, and wh
 | [D-6](decisions/D-6.md) | Run both Rust builds from the candidate tree | yes |
 | [D-26](decisions/D-26.md) | Keep the Wayland fixture independent of the protocol | yes |
 | [D-46](decisions/D-46.md) | Keep the Rust planner comparison test-only | yes |
+| [D-86](decisions/D-86.md) | Live and synthetic coverage for StoreFront acceptance | yes |
