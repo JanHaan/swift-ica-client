@@ -54,3 +54,4 @@
 - 2026-12-18T09:16Z gate passed on d01d1078ad11, log /Users/jan/src/ica-roadmap-public/.git/items/R2.20/runs/gate-d01d1078ad11-2.log
 - 2026-12-18T09:16Z Individual offline gate passed on d01d1078ad11838ab7cf016e3130082323e4a98d tree a46afd8f36f6703f5658eae1a592225ecdf30ef2. See runs/gate-d01d1078ad11-2.log. Remains blocked for live Linux acceptance.
 - 2026-12-18T09:16Z MANAGER READY updated partial report for d01d1078ad11838ab7cf016e3130082323e4a98d. Individual offline gate and synthetic Wayland passed. Candidate and clean worktree retained, promotion token free. Blocked pending maintainer retry. On failure request only Direct session failure line and whether READY appeared.
+- 2026-12-18T11:12Z Maintainer retry d01d107 plain TCP / cgp, WD connected PDCRYPT1 CTXTW desktop. Failed phase=first-image progress=thinwire-draw layer=thinwire reason=excessive Thinwire run opcode=0xA1 wd=v3. Synthetic investigation only.
