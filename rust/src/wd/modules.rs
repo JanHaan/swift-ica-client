@@ -265,6 +265,7 @@ pub fn capabilities(data: &[u8]) -> Result<Vec<(usize, &[u8])>> {
 pub(super) struct Offer {
     pub reducer: bool,
     pub credentials: u8,
+    pub legacy_allowed: bool,
 }
 impl Offer {
     pub fn respond(
@@ -318,14 +319,15 @@ impl Offer {
             caps.extend(reply);
         }
         caps.extend([4, 0, 5, 0]);
-        if !seen.contains(&9)
-            && self.credentials != 2
-            && logon
+        // A server offering V2 may still request V1. Never silently
+        // truncate a logon field or exceed the negotiated V1 limits.
+        self.legacy_allowed = seen.contains(&9)
+            || logon
                 .strings
                 .iter()
                 .zip([20, 17, 14])
-                .any(|(s, n)| s.encode_utf16().count() > n)
-        {
+                .all(|(s, n)| s.encode_utf16().count() <= n);
+        if !self.legacy_allowed && self.credentials != 2 {
             return Err("long credentials unsupported");
         }
         let date = Date::now()?;

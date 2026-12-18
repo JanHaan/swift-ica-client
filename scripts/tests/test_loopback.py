@@ -193,6 +193,21 @@ class Loopback(unittest.TestCase):
             self.assertEqual(read_packet(), bytes([4, 0, 0]))
         return handshake, transmit, read_packet
 
+    def test_reset_before_first_image_is_not_success(self):
+        vectors = {k: bytes(v) for k, v in json.loads(VECTORS.read_text()).items()}
+        with self.connection("cgp") as (sock, child, _):
+            handshake, transmit, read_packet = self.protocol(sock, "cgp", vectors)
+            handshake()
+            transmit(bytes([4, 0, 0, 5, 1, 0]))
+            self.assertEqual(read_packet(), bytes([4, 0, 0, 5, 1, 2]))
+            self.assertEqual(json.loads(child.stdout.readline()), {"reset": True})
+            sock.sendall(bytes([4, 3, 0, 1, 99]))
+            self.assertEqual(exact(sock, 10), bytes([4, 4, 0, 1, 0, 4, 3, 0, 1, 0]))
+            self.assertEqual(child.wait(timeout=4), 1)
+            self.assertIn(b"phase=renegotiation progress=wd-init layer=cgp reason=peer closed before first image",
+                          child.stderr.read())
+            self.assertEqual(child.stdout.read(), b"")
+
     def test_pre_frame_failures_are_distinct_and_private(self):
         vectors = {k: bytes(v) for k, v in json.loads(VECTORS.read_text()).items()}
         marker = b"private-operand\n"

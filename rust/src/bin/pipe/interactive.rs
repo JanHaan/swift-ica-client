@@ -151,6 +151,7 @@ fn drive(
     }
     let mut started = false;
     let mut ready = false;
+    let mut delivered_image = false;
     // The local pipe preserves ordering in each direction, but old input can
     // still be in flight when a new desktop becomes ready.
     let mut generation = 0u64;
@@ -262,7 +263,7 @@ fn drive(
             actions.push(Action::Closed);
         }
         for action in actions {
-            if matches!(action, Action::Closed) && !ready && generation == 0 {
+            if matches!(action, Action::Closed) && !delivered_image {
                 d.layer = "disconnect";
                 disconnect(&mut wire, &channel)?;
                 let layer = if remote_wd_close { "wd" } else { "cgp" };
@@ -282,6 +283,7 @@ fn drive(
             if emit(action, &mut wire, &channel, &mut ui, &mut ready, d)? {
                 return Ok(());
             }
+            delivered_image |= ready;
         }
     }
 }

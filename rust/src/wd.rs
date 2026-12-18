@@ -262,6 +262,11 @@ impl Session {
                     0x3f if p.first() == Some(&1) => self.wire.send(&[0x3f, 1, 2], &mut out)?,
                     0x44 => {
                         let version = match p {
+                            [1, 1, ..]
+                                if self.offer.credentials != 0 && !self.offer.legacy_allowed =>
+                            {
+                                return Err("long credentials unsupported for V1")
+                            }
                             [1, 1, ..] if self.offer.credentials != 0 => 1,
                             [3, 1, ..] if self.offer.credentials == 2 => 2,
                             [] | [_] => return Err("short WD command"),
@@ -720,6 +725,30 @@ mod tests {
                 .flat_map(u16::to_le_bytes)
                 .collect();
             assert_eq!(&ui[at..at + bytes.len()], bytes);
+        }
+    }
+
+    #[test]
+    fn ticket_offer_does_not_bypass_legacy_limits() {
+        let mut b = handshake(0);
+        let i = b.windows(5).position(|w| w == [5, 0, 18, 0, 0]).unwrap();
+        b[i + 4] = 2;
+        for (field, limit) in [("Username", 20), ("Domain", 17), ("ClearPassword", 14)] {
+            for n in [limit, limit + 1] {
+                let mut s = Session::new(&format!(
+                    "{ICA}\nLogonTicket=synthetic\n{field}={}",
+                    "x".repeat(n)
+                ))
+                .unwrap();
+                s.start().unwrap();
+                s.receive(&b).unwrap();
+                let result = s.receive(&clear_frame(&[68, 2, 0, 1, 1]));
+                if n > limit {
+                    assert_eq!(result.err(), Some("long credentials unsupported for V1"));
+                } else {
+                    assert_eq!(result.unwrap().len(), 1);
+                }
+            }
         }
     }
 
