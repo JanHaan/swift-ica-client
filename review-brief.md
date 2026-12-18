@@ -3,8 +3,8 @@
 You review R2.20 and change nothing: no edit, no commit, no push.  You
 did not write it, and its author's reasoning is not evidence; the tree is.
 
-- Worktree: /Users/jan/src/ica-roadmap-public-r2-20, branch r2-20 at 12d6f7908e7a388519274cbf0a61dc2d8f04ffe1
-- The change: `git diff main...12d6f7908e7a388519274cbf0a61dc2d8f04ffe1`
+- Worktree: /Users/jan/src/ica-roadmap-public-r2-20, branch r2-20 at 653b375481f22e7b33863478aee4cac2f7561ae4
+- The change: `git diff main...653b375481f22e7b33863478aee4cac2f7561ae4`
 - The author's journal and report: /Users/jan/src/ica-roadmap-public/.git/items/R2.20
 
 ## Diff summary
@@ -20,12 +20,12 @@ README.md                                      |  42 ++
  docs/decisions/D-96.md                         |  16 +
  flake.nix                                      |   2 +-
  linux/direct.py                                |  67 +-
- linux/interactive.py                           | 257 ++++++++
+ linux/interactive.py                           | 260 ++++++++
  rust/Cargo.lock                                |   2 +
  rust/Cargo.toml                                |   2 +
  rust/examples/web.rs                           |  38 +-
  rust/src/bin/pipe/cgp.rs                       | 239 ++++++++
- rust/src/bin/pipe/interactive.rs               | 282 +++++++++
+ rust/src/bin/pipe/interactive.rs               | 291 +++++++++
  rust/src/bin/pipe/mod.rs                       |  31 +-
  rust/src/lib.rs                                |   2 +
  rust/src/store.rs                              |  18 +-
@@ -37,10 +37,10 @@ README.md                                      |  42 ++
  rust/tests/support/peer.rs                     | 141 +++++
  scripts/rust-gate                              |   2 +-
  scripts/tests/test_direct.py                   |  47 ++
- scripts/tests/test_interactive.py              | 149 +++++
- scripts/tests/test_loopback.py                 | 160 +++++
+ scripts/tests/test_interactive.py              | 150 +++++
+ scripts/tests/test_loopback.py                 | 168 +++++
  scripts/tests/test_platform_gate.py            |   2 +-
- 30 files changed, 3914 insertions(+), 39 deletions(-)
+ 30 files changed, 3935 insertions(+), 39 deletions(-)
 ```
 
 ## What was asked
@@ -77,8 +77,8 @@ Write your findings to a file, most serious first, each with the file and
 line, what is wrong and how you know.  Then record the verdict, which is
 the whole of your authority here:
 
-    python3 scripts/item.py review R2.20 --commit 12d6f7908e7a --by YOU --pass --findings FILE
-    python3 scripts/item.py review R2.20 --commit 12d6f7908e7a --by YOU --fail --findings FILE
+    python3 scripts/item.py review R2.20 --commit 653b375481f2 --by YOU --pass --findings FILE
+    python3 scripts/item.py review R2.20 --commit 653b375481f2 --by YOU --fail --findings FILE
 
 The findings file may be anywhere; the tool keeps a copy with the item.
 The commit named is the one you were briefed on: if the branch has moved
