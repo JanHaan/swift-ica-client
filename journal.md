@@ -4,3 +4,4 @@
 - 2026-12-18T08:00Z WD: Swift requires V3 offer for VDA compatibility. Implement zero-power V3 and plain WD, only CTXTW 9, no HT or compression, fail closed on unsupported selections. Shared journal lock needs sandbox escalation.
 - 2026-12-18T08:01Z Thinwire subset follows Swift WDModules h264=false capability blob and ThinwireCapabilities WD packet replies (3A ACK, 06 REDRAW). Fixed 1024x768, direct colour GDI. Reject video profiles and unknown operations.
 - 2026-12-18T08:01Z GTK: keep plan requests unchanged, select interactive in direct.py by default. Use bounded binary pipe queues off GTK thread, release held inputs on focus loss and bound close wait. Synthetic Wayland check with python3 linux/direct.py --smoke uses a local scripted subprocess.
+- 2026-12-18T08:02Z Manager steering accepted. Preserve planning-only default, --connect explicitly launches. Adding scripted synthetic peer alongside GTK smoke. Linux runtime needed at reviewed gate only.
