@@ -7,9 +7,10 @@
 
 ## Order
 
-- Individual gates. R2.10 landed d8a219ff. R2.20 in progress. Live Linux interaction reserved for maintainer. Q-62 answered in D-86. Monitor Actions 50251293065 and 50252403887.
+- Individual gates. R2.10 landed d8a219ff. R2.20 offline 3fb4918 verified. Blocked on maintainer live Linux interaction. Q-62 settled in D-86. Actions 50251293065 and 50252403887 passed.
 
 ## Owed
+- Prepared pcob0363 ~/.local/state/stream-verify.WNm5B90u/checkout with verified executable. Run nix develop --offline --no-write-lock-file .#wayland -c python3 linux/direct.py --connect. Preserve for maintainer. Resume owner after result, fresh review and gate for promotion. No live agent tests.
 - All Git commits must use Jan Haan <jan@sinnfrei.xyz> with no co-author. Never set Codex identity, including in handoffs.
 
 - Keep manager and handoffs on pcob0363 in Paseo workspace wks_59e7bb08c50c5355 at /home/jahaan/src/icaviewer, Astra medium. Report progress here.

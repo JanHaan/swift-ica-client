@@ -17,3 +17,6 @@
 2026-12-18T07:50Z Verified mac-acceptance done report and archived owner, Actions 50251293065 running.
 2026-12-18T07:58Z Verified R2.10 promotion on matching tree d8a219ff and both platform receipts.
 2026-12-18T07:58Z Verified R2.10 done report, archived agent and dispatched R2.20.
+2026-12-18T08:38Z Routed reproducible held-key autorepeat across WD reset to R2.20 owner. Verified GTK code unchanged through 86c0a05.
+2026-12-18T08:43Z Verified isolated Wayland report on 3fb4918 including 8 reset cases and no stale key events. Prepared Linux checkout retained.
+2026-12-18T08:47Z Verified R2.20 partial report on 3fb4918, both gate logs and current blocked status. Only maintainer interactive demonstration pending.
