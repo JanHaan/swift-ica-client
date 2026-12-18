@@ -1,5 +1,7 @@
 //! Private JSON-lines interface to the two command-line frontends.
 mod cgp;
+mod diagnostic;
+use diagnostic::Diagnostic;
 pub mod interactive;
 use ica_core::store::{launch, Error, Transport};
 use serde_json::{json, Value};
@@ -18,10 +20,7 @@ fn output(value: Value) -> Option<()> {
     writeln!(out, "{value}").ok()?;
     out.flush().ok()
 }
-fn run(
-    http: impl Transport,
-    connect: impl FnOnce(ica_core::store::DirectPlan) -> io::Result<()>,
-) -> Result<(), Error> {
+fn plan(http: impl Transport) -> Result<Option<ica_core::store::DirectPlan>, Error> {
     let args = input(2 << 20).ok_or(Error::Site)?;
     let arg = |k: &str| args[k].as_str().ok_or(Error::Site);
     let p = launch(
@@ -35,21 +34,30 @@ fn run(
         },
     )?;
     if args["interactive"] == true {
-        return connect(p).map_err(|_| Error::Transport);
+        return Ok(Some(p));
     }
     output(json!({"host":p.host,"port":p.port,"tls":p.tls,"framing":p.framing}))
-        .ok_or(Error::Launch)
+        .ok_or(Error::Launch)?;
+    Ok(None)
 }
 pub fn start(http: impl Transport) {
     start_with(http, interactive::connect)
 }
 pub fn start_with(
     http: impl Transport,
-    connect: impl FnOnce(ica_core::store::DirectPlan) -> io::Result<()>,
+    connect: impl FnOnce(ica_core::store::DirectPlan, &mut Diagnostic) -> io::Result<()>,
 ) {
     std::panic::set_hook(Box::new(|_| {}));
-    if let Err(error) = run(http, connect) {
-        eprintln!("Direct store failed ({error:?})");
-        std::process::exit(1)
+    match plan(http) {
+        Ok(None) => return,
+        Err(error) => eprintln!("Direct store failed ({error:?})"),
+        Ok(Some(p)) => {
+            let mut diagnostic = Diagnostic::new();
+            match connect(p, &mut diagnostic) {
+                Ok(()) => return,
+                Err(error) => eprintln!("{}", diagnostic.line(error.kind())),
+            }
+        }
     }
+    std::process::exit(1)
 }

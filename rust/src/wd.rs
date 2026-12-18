@@ -40,6 +40,9 @@ pub struct Session {
     stream: Vec<u8>,
     display: Display,
     buttons: u8,
+    stage: &'static str,
+    opcode: Option<u8>,
+    milestone: &'static str,
 }
 
 fn word(b: &[u8]) -> usize {
@@ -67,8 +70,30 @@ impl Session {
             stream: vec![],
             display: Display::new(),
             buttons: 0,
+            stage: "wd-init",
+            opcode: None,
+            milestone: "wd-init",
         })
     }
+    /// Only a protocol opcode may accompany a terminal packet error.
+    pub fn diagnostic(&self) -> (&'static str, Option<u8>) {
+        (self.stage, self.opcode)
+    }
+
+    /// Only report framing after the host has finished negotiation.
+    pub fn negotiated_framing(&self) -> Option<&'static str> {
+        (self.milestone != "wd-init").then_some(if self.wire.v3 { "v3" } else { "plain" })
+    }
+
+    /// Progress survives partial reads and starts over on a WD reset.
+    pub fn first_image_stage(&self) -> &'static str {
+        if self.display.initialized() {
+            "thinwire-draw"
+        } else {
+            self.milestone
+        }
+    }
+
     pub fn start(&mut self) -> Result<Vec<Action>> {
         if self.phase != Phase::New {
             return Err("session already started");
@@ -80,6 +105,8 @@ impl Session {
         let result = self.feed(bytes);
         if result.is_err() {
             self.phase = Phase::Closed;
+        } else {
+            self.opcode = None;
         }
         result
     }
@@ -98,6 +125,9 @@ impl Session {
             self.resets += 1;
             out.push(Action::Reset);
             self.phase = Phase::Request;
+            self.milestone = "wd-init";
+            self.stage = "wd-init";
+            self.opcode = None;
             self.offer = Offer::default();
             self.remaining = None;
             self.saw_crypt = false;
@@ -117,6 +147,7 @@ impl Session {
             return Err("inactive session");
         }
         if bytes.len() > 1024 * 1024 {
+            self.stage = "wd-frame";
             return Err("ICA chunk too large");
         }
         let mut raw = std::mem::take(&mut self.raw);
@@ -126,6 +157,12 @@ impl Session {
         self.display.begin_read();
         let mut writes = 0usize;
         while !data.is_empty() {
+            self.opcode = None;
+            self.stage = if self.phase == Phase::Running {
+                "wd-frame"
+            } else {
+                "wd-init"
+            };
             if out.len() >= 4096 {
                 return Err("WD output limit");
             }
@@ -144,6 +181,7 @@ impl Session {
                 continue;
             }
             if self.phase != Phase::Running {
+                self.opcode = Some(data[0]);
                 let Some((h, n)) = wire::header(data)? else {
                     break;
                 };
@@ -179,12 +217,30 @@ impl Session {
             if data.len() < n + 2 {
                 break;
             }
-            self.wire
-                .unwrap(&data[2..n + 2], &mut out, &mut self.stream)?;
+            self.stage = "basic";
+            let body = self.wire.unwrap(&data[2..n + 2], &mut out)?;
             data = &data[n + 2..];
+            let Some(body) = body else {
+                if self.milestone == "wd-connected" {
+                    self.milestone = "basic";
+                }
+                continue;
+            };
+            if self.wire.v3 {
+                self.stage = "v3";
+                self.wire
+                    .expand(&body, &mut self.stream, &mut self.opcode)?;
+            } else {
+                self.stream.extend(body);
+            }
             let mut stream = std::mem::take(&mut self.stream);
             let mut used = 0;
-            while let Some((h, n)) = wire::header(&stream[used..])? {
+            while used < stream.len() {
+                self.stage = "wd-packet";
+                self.opcode = Some(stream[used]);
+                let Some((h, n)) = wire::header(&stream[used..])? else {
+                    break;
+                };
                 if stream.len() - used < h + n {
                     break;
                 }
@@ -194,12 +250,12 @@ impl Session {
                 match t {
                     0 | 2 => return Err("handshake after connect"),
                     5 if !p.is_empty() => {
+                        if p[0] == 0 && used != stream.len() {
+                            return Err("trailing bytes after WD reset");
+                        }
                         self.terminate(p[0], &mut out)?;
                         if self.phase == Phase::Closed {
                             return Ok(out);
-                        }
-                        if used != stream.len() {
-                            return Err("trailing bytes after WD reset");
                         }
                     }
                     5 => return Err("short terminate"),
@@ -208,12 +264,21 @@ impl Session {
                         let version = match p {
                             [1, 1, ..] if self.offer.credentials != 0 => 1,
                             [3, 1, ..] if self.offer.credentials == 2 => 2,
-                            _ => return Err("unexpected WD command"),
+                            [] | [_] => return Err("short WD command"),
+                            [1 | 3, 1, ..] => {
+                                return Err("unnegotiated or repeated credential request")
+                            }
+                            [1..=4, ..] => return Err("invalid credential command"),
+                            // Other length-delimited commands do not consume the pending request.
+                            _ => continue,
                         };
                         self.wire.send(&self.logon.credentials(version), &mut out)?;
                         self.offer.credentials = 0;
+                        if self.milestone != "thinwire-init" {
+                            self.milestone = "logon";
+                        }
                     }
-                    0x2f..=0x31 => {
+                    0x2f..=0x31 | 0x43 => {
                         let Some((&9, payload)) = p.split_first() else {
                             return Err("unbound virtual channel");
                         };
@@ -221,7 +286,13 @@ impl Session {
                         if writes > 1024 {
                             return Err("too many virtual writes");
                         }
-                        for packet in self.display.apply(payload)? {
+                        self.stage = "thinwire";
+                        self.opcode = None;
+                        self.milestone = "thinwire-init";
+                        let replies = self.display.apply(payload).inspect_err(|_| {
+                            self.opcode = self.display.failed_opcode();
+                        })?;
+                        for packet in replies {
                             self.wire.send(&packet, &mut out)?
                         }
                     }
@@ -285,6 +356,7 @@ impl Session {
             out.push(Action::Send(vec![4, 0, 0]));
             out.push(Action::Ready);
             self.phase = Phase::Running;
+            self.milestone = "wd-connected";
         }
         Ok(())
     }
@@ -300,6 +372,7 @@ impl Session {
         if self.phase != Phase::Running {
             return Ok(vec![]);
         }
+        self.stage = "wd-input";
         let number = |key: &str, max: u64| {
             event[key]
                 .as_u64()
@@ -459,6 +532,8 @@ mod tests {
         let reply = sent(out.last().unwrap());
         assert_eq!(&reply[..4], &[3, 0, 4, 0]);
         let key = reply[4];
+        assert_ne!(key, 0);
+        assert_eq!(s.first_image_stage(), "basic");
         let mut rx = key | 67;
         let challenge = encrypt(key, &mut rx, b"abcPermCrypt");
         let p = [&[13, 0, 7][..], &challenge].concat();
@@ -507,6 +582,90 @@ mod tests {
         assert_eq!(sent(&out[2]), [6, 0, 0, 63, 1, 2, 6, 254]);
     }
 
+    fn clear_frame(packet: &[u8]) -> Vec<u8> {
+        let mut frame = ((packet.len() + 1) as u16).to_le_bytes().to_vec();
+        frame.push(0);
+        frame.extend(packet);
+        frame
+    }
+
+    #[test]
+    fn resume_virtual_write_tracks_first_image_and_reset() {
+        let mut s = session();
+        s.receive(&handshake(0)).unwrap();
+        assert_eq!(s.first_image_stage(), "wd-connected");
+        s.receive(&clear_frame(&[0x2f, 9, 0x90])).unwrap();
+        assert_eq!(s.first_image_stage(), "thinwire-init");
+        let resume = packet16(
+            0x43,
+            &[
+                9, 3, 1, 2, 3, 4, 5, 0x83, 0, 4, 0, 20, 12, 127, 0, 0, 0, 0, 0, 0,
+            ],
+        );
+        s.receive(&clear_frame(&resume[..2])).unwrap();
+        assert_eq!(s.diagnostic(), ("wd-packet", None));
+        let out = s.receive(&clear_frame(&resume[2..])).unwrap();
+        assert_eq!(sent(&out[0])[3..], [58, 5, 0, 21, 1, 2, 3, 4]);
+        assert_eq!(s.first_image_stage(), "thinwire-draw");
+        assert_eq!(s.diagnostic(), ("thinwire", None));
+        s.receive(&clear_frame(&[5, 1, 0])).unwrap();
+        assert_eq!(s.first_image_stage(), "wd-init");
+        assert_eq!(s.diagnostic(), ("wd-init", None));
+    }
+
+    #[test]
+    fn extensions_preserve_deferred_logon_and_monitor() {
+        let mut s = session();
+        s.receive(&handshake(3)).unwrap();
+        // WD extension, credential request and ping. Read the V3 extension first.
+        let mut frame = vec![68, 2, 0, 8, 1, 68, 2, 0, 1, 1, 63, 1, 1];
+        frame.extend([26, 0xfe, 0xaa, 0xbb, 7, 2, 0xf8]);
+        let out = s.receive(&clear_frame(&frame)).unwrap();
+        assert_eq!(out.len(), 2);
+        assert_eq!(&sent(&out[0])[3..8], &[68, 26, 0, 2, 1]);
+        assert_eq!(sent(&out[1]), [6, 0, 0, 63, 1, 2, 6, 254]);
+        assert_eq!(s.first_image_stage(), "logon");
+        assert_eq!(s.diagnostic(), ("wd-packet", None));
+        assert!(s.receive(&clear_frame(&frame)).is_err());
+        assert_eq!(s.diagnostic(), ("wd-packet", Some(0x44)));
+    }
+
+    #[test]
+    fn terminal_diagnostics_exclude_headers_channels_and_payloads() {
+        for (version, bytes, expected) in [
+            (0, vec![1, 0, 7], ("basic", None)),
+            (0, clear_frame(&[5, 1, 0, 8]), ("wd-packet", Some(5))),
+            (0, vec![1, 0, 2, 1, 0, 2], ("basic", None)),
+            (3, clear_frame(&[1, 2, 39]), ("v3", None)),
+            (3, clear_frame(&[1, 2, 0xf8]), ("v3", Some(1))),
+            (3, clear_frame(&[0xaa, 7, 2, 0xf8]), ("v3", Some(7))),
+            (
+                0,
+                clear_frame(&[0x43, 2, 0, 8, 0xaa]),
+                ("wd-packet", Some(0x43)),
+            ),
+            (0, clear_frame(&[68, 2, 0, 3, 1]), ("wd-packet", Some(68))),
+            (0, clear_frame(&[68, 1, 0, 1]), ("wd-packet", Some(68))),
+            (
+                0,
+                clear_frame(&[0x30, 8, 9, 0x90, 3, 1, 2, 3, 4, 0x91]),
+                ("thinwire", Some(0x90)),
+            ),
+            (
+                0,
+                [clear_frame(&[63, 1, 1]), vec![0, 0]].concat(),
+                ("wd-frame", None),
+            ),
+        ] {
+            let mut s = session();
+            s.receive(&handshake(version)).unwrap();
+            assert!(s.receive(&bytes).is_err());
+            assert_eq!(s.diagnostic(), expected);
+            assert!(s.receive(&[]).is_err());
+            assert_eq!(s.diagnostic(), expected);
+        }
+    }
+
     #[test]
     fn malformed_streams_are_terminal() {
         assert!(Session::new("[App]\nInitialProgram=#x\nEncryptionLevelSession=EncRC5-0").is_err());
@@ -541,6 +700,7 @@ mod tests {
         assert_eq!(word(&ui[70..]), 97);
         assert_eq!(word(&ui[72..]), ui.len() - 97);
         let seed = ui[45];
+        assert_ne!(seed, 0);
         for i in (98..ui.len()).rev() {
             ui[i] ^= ui[i - 1] ^ seed;
         }

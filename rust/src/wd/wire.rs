@@ -26,9 +26,16 @@ fn frame(data: &[u8]) -> Action {
 impl Wire {
     pub fn new() -> Result<Self> {
         let mut bytes = [0; 2];
-        std::fs::File::open("/dev/urandom")
-            .and_then(|mut f| f.read_exact(&mut bytes))
-            .map_err(|_| "WD randomness unavailable")?;
+        // Match Swift's independent 1...255 key and UI seed.
+        let mut random =
+            std::fs::File::open("/dev/urandom").map_err(|_| "WD randomness unavailable")?;
+        for byte in &mut bytes {
+            while *byte == 0 {
+                random
+                    .read_exact(std::slice::from_mut(byte))
+                    .map_err(|_| "WD randomness unavailable")?;
+            }
+        }
         let [key, seed] = bytes;
         Ok(Self {
             key,
@@ -53,12 +60,7 @@ impl Wire {
             self.rx = c
         }
     }
-    pub fn unwrap(
-        &mut self,
-        bytes: &[u8],
-        out: &mut Vec<Action>,
-        stream: &mut Vec<u8>,
-    ) -> Result<()> {
+    pub fn unwrap(&mut self, bytes: &[u8], out: &mut Vec<Action>) -> Result<Option<Vec<u8>>> {
         let mut body = bytes.to_vec();
         match self.mode {
             Mode::Permanent => self.decrypt(&mut body),
@@ -74,7 +76,7 @@ impl Wire {
                     2 if mode == Mode::Initial => {
                         self.mode = Mode::Keyed;
                         out.push(frame(&[4, 0, self.key]));
-                        return Ok(());
+                        return Ok(None);
                     }
                     6 | 7 if mode == Mode::Keyed => {
                         self.decrypt(&mut body);
@@ -93,18 +95,16 @@ impl Wire {
                         };
                         body.insert(0, header);
                         out.push(frame(&body));
-                        return Ok(());
+                        return Ok(None);
                     }
-                    _ => return Err("invalid Basic header"),
+                    1 => return Err("Basic data before key request"),
+                    2 => return Err("duplicate Basic key request"),
+                    6 | 7 => return Err("Basic challenge before key request"),
+                    _ => return Err("unknown Basic header"),
                 }
             }
         }
-        if self.v3 {
-            self.expand(&body, stream)
-        } else {
-            stream.extend(body);
-            Ok(())
-        }
+        Ok(Some(body))
     }
 
     pub fn send(&mut self, packet: &[u8], out: &mut Vec<Action>) -> Result<()> {
@@ -139,7 +139,12 @@ impl Wire {
     }
 
     // Descriptors run backwards from the end, data forwards from the start.
-    fn expand(&mut self, mut bytes: &[u8], stream: &mut Vec<u8>) -> Result<()> {
+    pub fn expand(
+        &mut self,
+        mut bytes: &[u8],
+        stream: &mut Vec<u8>,
+        opcode: &mut Option<u8>,
+    ) -> Result<()> {
         fn pop<'a>(bytes: &mut &'a [u8]) -> Result<u8> {
             let (&b, rest) = bytes.split_last().ok_or("short V3 trailer")?;
             *bytes = rest;
@@ -150,8 +155,11 @@ impl Wire {
             if control == 0xf8 {
                 let n = pop(&mut bytes)? as usize;
                 let command = pop(&mut bytes)?;
-                if !matches!((command, n), (0, 1..) | (1, 2..)) || bytes.len() < n {
-                    return Err("bad V3 command");
+                // Like WDV3Expander, skip bounded extensions with no coder active.
+                // Keep minimum argument counts for DEFINE and ASSIGN.
+                if bytes.len() < n || matches!((command, n), (0, 0) | (1, 0..=1)) {
+                    *opcode = Some(command);
+                    return Err("short V3 command arguments");
                 }
                 bytes = &bytes[..bytes.len() - n];
                 continue;
@@ -206,7 +214,7 @@ impl Wire {
 pub(super) fn header(b: &[u8]) -> Result<Option<(usize, usize)>> {
     let Some(&t) = b.first() else { return Ok(None) };
     let pair = match t {
-        0 | 2 | 0x16 | 0x18 | 0x31 | 0x3a | 0x3b | 0x41 | 0x44 => {
+        0 | 2 | 0x16 | 0x18 | 0x31 | 0x3a | 0x3b | 0x41 | 0x43 | 0x44 => {
             if b.len() < 3 {
                 return Ok(None);
             }

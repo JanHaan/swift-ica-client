@@ -27,4 +27,15 @@ import Testing
     let fb = try #require(engine.framebuffer)
     #expect(fb.pixel(x: 15, y: 15) == 0xffff0000)
     #expect(fb.pixel(x: 30, y: 15) == 0xff000000)
+
+    // A resumed virtual write carries INIT, a cached clip and a pattern fill.
+    var parser = WDStreamParser()
+    let packets = parser.feed(try #require(vectors["resumePattern"])).packets
+    let packet = try #require(packets.first)
+    #expect(packet.channel == 9)
+    engine.receive(Data(packet.payload))
+    let painted = try #require(engine.framebuffer)
+    #expect(painted.pixel(x: 1, y: 0) == 0xffffffff)
+    #expect(painted.pixel(x: 2, y: 0) == 0xff000000)
+    #expect(painted.pixel(x: 3, y: 0) == 0xffffffff)
 }

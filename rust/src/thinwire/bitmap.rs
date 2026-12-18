@@ -6,38 +6,115 @@ pub(super) struct Bitmap {
 }
 
 pub(super) fn dimensions((w, h): Point, format: u8) -> Result<usize> {
-    if w < 1
-        || h < 1
-        || w > WIDTH
-        || h > HEIGHT
-        || !matches!(format, 4 | 5 | 0x14 | 0x15 | 0x24 | 0x25)
-    {
-        return Err("unsupported Thinwire bitmap dimensions or format");
+    if w < 1 || h < 1 || w > WIDTH || h > HEIGHT {
+        return Err("unsupported Thinwire bitmap dimensions");
+    }
+    if !matches!(format, 1..=5 | 0x14 | 0x15 | 0x24 | 0x25) {
+        return Err("unsupported Thinwire bitmap format");
     }
     Ok((w * h) as usize)
 }
 
+pub(super) fn default_palette() -> [u32; 256] {
+    let mut colors = std::array::from_fn(|i| i as u32 * 0x010101);
+    colors[..16].copy_from_slice(&[
+        0, 0x800000, 0x008000, 0x808000, 0x000080, 0x800080, 0x008080, 0xc0c0c0, 0x808080,
+        0xff0000, 0x00ff00, 0xffff00, 0x0000ff, 0xff00ff, 0x00ffff, 0xffffff,
+    ]);
+    colors
+}
+
+fn entries(data: &[u8], canvas: &mut Canvas, first: Option<usize>) -> Result<Vec<u32>> {
+    let mut r = Reader(data);
+    let kind = r.byte()?;
+    let n = r.byte()? as usize + 1;
+    let stride = match kind {
+        3 => 3,
+        4 => 1,
+        _ => return Err("expected Thinwire palette"),
+    };
+    if r.0.len() != n * stride {
+        return Err("invalid Thinwire palette length");
+    }
+    canvas.charge(n)?;
+    let mut colors = Vec::with_capacity(n);
+    for i in 0..n {
+        let color = if kind == 3 {
+            r.color(5)?
+        } else {
+            canvas.palette[r.byte()? as usize]
+        };
+        // System palette remaps see earlier entries in the same update.
+        if let Some(start) = first {
+            if let Some(slot) = canvas.palette.get_mut(start + i) {
+                *slot = color;
+            }
+        }
+        colors.push(color);
+    }
+    Ok(colors)
+}
+
+pub(super) fn palette(canvas: &mut Canvas, data: &[u8]) -> Result<Vec<u32>> {
+    entries(data, canvas, None)
+}
+pub(super) fn change_palette(canvas: &mut Canvas, first: usize, data: &[u8]) -> Result<()> {
+    entries(data, canvas, Some(first)).map(|_| ())
+}
+
 impl Bitmap {
-    pub(super) fn object(data: &[u8], canvas: &mut Canvas) -> Result<Self> {
+    pub(super) fn first(&self) -> u32 {
+        self.pixels[0]
+    }
+    pub(super) fn object(
+        data: &[u8],
+        canvas: &mut Canvas,
+        palette: Option<&[u32]>,
+    ) -> Result<Self> {
         let mut r = Reader(data);
         if r.byte()? != 1 {
             return Err("expected bitmap");
         }
         let format = r.byte()?;
         let (w, h) = r.size()?;
-        Self::decode(format, (w + 1, h + 1), r.0, canvas)
+        Self::decode(format, (w + 1, h + 1), r.0, canvas, palette)
     }
     pub(super) fn decode(
         format: u8,
         size: Point,
         data: &[u8],
         canvas: &mut Canvas,
+        palette: Option<&[u32]>,
     ) -> Result<Self> {
         let n = dimensions(size, format)?;
         canvas.charge(n)?;
         let mut r = Reader(data);
         let mut pixels = Vec::with_capacity(n);
-        if format < 16 {
+        if format <= 3 {
+            let bpp = match format {
+                1 => 1,
+                2 => 4,
+                _ => 8,
+            };
+            let colors = palette.unwrap_or(if format == 1 {
+                &[0, 0xffffff]
+            } else {
+                &canvas.palette
+            });
+            let width = size.0 as usize;
+            for _ in 0..size.1 {
+                let row = r.take((width * bpp).div_ceil(8))?;
+                for x in 0..width {
+                    let bit = x * bpp;
+                    let index = (row[bit / 8] >> (8 - bpp - bit % 8)) & (255 >> (8 - bpp));
+                    pixels.push(
+                        *colors
+                            .get(index as usize)
+                            .ok_or("invalid Thinwire palette index")?,
+                    );
+                }
+            }
+        } else if format < 16 {
             for _ in 0..n {
                 pixels.push(r.color(format)?)
             }
@@ -54,14 +131,14 @@ impl Bitmap {
         c: &mut Canvas,
         sub: Option<Rect>,
         dst: Point,
-        clip: Rect,
+        clipped: bool,
         op: u8,
     ) -> Result<()> {
         let Rect((x, y), (w, h)) = sub.unwrap_or(Rect((0, 0), self.size));
         if x < 0 || y < 0 || x + w > self.size.0 || y + h > self.size.1 {
             return Err("invalid bitmap source");
         }
-        c.draw(Rect(dst, (w, h)), clip, op, |a, b| {
+        c.draw(Rect(dst, (w, h)), clipped, op, |a, b| {
             Some(self.pixels[((y + b) * self.size.0 + x + a) as usize])
         })
     }

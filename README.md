@@ -239,7 +239,18 @@ first image after negotiation. It handles uncompressed WD traffic and
 zero-power V3 framing. Servers requiring compression, video, other
 drawing orders or extra channels can end the session. There is no
 reconnect, seamless integration, clipboard or audio on this path.
-Live application interaction on Linux remains unverified.
+Raw indexed bitmaps, cached regions and palette changes are supported.
+Pattern brushes use their first pixel as a solid colour. Compressed
+indexed bitmaps remain unsupported. The first live Linux attempt reached
+WD connection but no first image was reported.
+
+If the helper reports `Direct session failure`, share only that line
+and whether `READY` appeared. The line gives the phase, protocol progress,
+layer and reason. It may include a protocol command opcode and WD framing.
+For example, `phase=first-image` with `progress=thinwire-draw` means
+Thinwire accepted its initialization and the helper still awaited pixels.
+`peer-eof` indicates that the peer closed the stream without a protocol
+close. Do not send the terminal transcript, ICA file or any session data.
 
 For a network-free check, build
 `cargo build --locked --manifest-path rust/Cargo.toml --example web` in

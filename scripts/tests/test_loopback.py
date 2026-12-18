@@ -86,7 +86,10 @@ class Loopback(unittest.TestCase):
                     sock.do_handshake()
                 self.assertNotEqual(child.wait(timeout=4), 0)
                 self.assertEqual(child.stdout.read(), b"")
-                self.assertNotIn(b"synthetic", child.stderr.read())
+                error = child.stderr.read()
+                self.assertNotIn(b"synthetic", error)
+                self.assertIn(b"phase=setup progress=start layer=tls", error)
+                self.assertNotIn(b"Direct store failed", error)
 
     def test_desktop_over_direct_sockets(self):
         vectors = {k: bytes(v) for k, v in json.loads(VECTORS.read_text()).items()}
@@ -100,46 +103,22 @@ class Loopback(unittest.TestCase):
                     sock.sendall(bytes([5, 0]))
                     self.assertEqual(exact(sock, 16), bytes([5, 1, 0, 3, 9]) + b"127.0.0.1\x05\xd6")
                     sock.sendall(bytes([5, 0, 0, 1]) + bytes(6))
-                if mode.endswith("cgp"):
-                    self.assertEqual(exact(sock, len(vectors["bind"])), vectors["bind"])
-                    sock.sendall(b"\x1aCGP/01" + bytes([5, 2, 0, 0, 0, 0]))
-                    self.assertEqual(exact(sock, len(vectors["open"])), vectors["open"])
-                    sock.sendall(bytes([5, 7, 0, 0, 0, 0]))
-
-                def transmit(data):
-                    if mode.endswith("cgp"):
-                        data = bytes([len(data) + 1, 10]) + data
-                    sock.sendall(data[:1])
-                    sock.sendall(data[1:])
-
-                def read_packet():
-                    if mode.endswith("cgp"):
-                        n = exact(sock, 1)[0]
-                        if n & 128:
-                            n = (n & 127) + 128 * exact(sock, 1)[0]
-                        self.assertEqual(exact(sock, 1), b"\x0a")
-                        return exact(sock, n - 1)
-                    head = exact(sock, 3)
-                    return head + exact(sock, int.from_bytes(head[1:], "little"))
-
+                handshake, transmit, read_packet = self.protocol(sock, mode, vectors)
                 for generation in range(2 if mode == "tcp" else 1):
-                    transmit((DETECT if generation == 0 else b"") + bytes([0, 1, 0, 7]))
-                    if generation == 0:
-                        self.assertEqual(read_packet() if mode.endswith("cgp") else exact(sock, 6), DETECT)
-                    for module in [2, 5, 4, 4, 3, 0]:
-                        self.assertEqual(read_packet()[6], module)
-                    pd = bytes([12, 0, 1, 4, 0, 0, 0, 0, 11, 0, 0, 0])
-                    wd = bytes([40, 0, 0, 2]) + bytes(28) + bytes([4, 0, 36, 0, 0, 0, 4, 0])
-                    transmit(b"\x02" + le(12) + pd + b"\x02" + le(40) + wd)
-                    self.assertEqual(read_packet(), bytes([4, 0, 0]))
+                    handshake(generation)
                     draw = vectors["init"] + vectors["fill"]
                     body = bytes([0, 48, len(draw) + 1, 9]) + draw
+                    if mode == "cgp":
+                        body = b"\0" + vectors["resumePattern"]
                     transmit(le(len(body)) + body)
                     self.assertEqual(json.loads(child.stdout.readline()), {"ready": True})
                     self.assertEqual(json.loads(child.stdout.readline()), {"frame": 3145728})
                     pixels = child.stdout.read(3145728)
                     offset = 4 * (15 * 1024 + 15)
-                    self.assertEqual(pixels[offset:offset+3], b"\x00\x00\xff")
+                    if mode == "cgp":
+                        self.assertEqual(pixels[4:16], bytes.fromhex("ffffffff 000000ff ffffffff"))
+                    else:
+                        self.assertEqual(pixels[offset:offset+3], b"\x00\x00\xff")
                     if generation:
                         # Simulate a delayed key from before the reset. It must not
                         # be delivered to the newly negotiated desktop.
@@ -175,3 +154,92 @@ class Loopback(unittest.TestCase):
                 self.assertEqual(json.loads(child.stdout.readline()), {"closed": True})
                 self.assertEqual(child.wait(timeout=4), 0)
                 self.assertEqual(sock.recv(1), b"")
+
+    def protocol(self, sock, mode, vectors):
+        if mode.endswith("cgp"):
+            self.assertEqual(exact(sock, len(vectors["bind"])), vectors["bind"])
+            sock.sendall(b"\x1aCGP/01" + bytes([5, 2, 0, 0, 0, 0]))
+            self.assertEqual(exact(sock, len(vectors["open"])), vectors["open"])
+            sock.sendall(bytes([5, 7, 0, 0, 0, 0]))
+
+        def transmit(data):
+            if mode.endswith("cgp"):
+                data = bytes([len(data) + 1, 10]) + data
+            sock.sendall(data[:1])
+            sock.sendall(data[1:])
+
+        def read_packet():
+            if mode.endswith("cgp"):
+                n = exact(sock, 1)[0]
+                if n & 128:
+                    n = (n & 127) + 128 * exact(sock, 1)[0]
+                self.assertEqual(exact(sock, 1), b"\x0a")
+                return exact(sock, n - 1)
+            head = exact(sock, 3)
+            return head + exact(sock, int.from_bytes(head[1:], "little"))
+
+        def handshake(generation=0, v3=False):
+            request = bytes([7, 0, 1, 4, 0, 6, 0, 2, 0, 7, 0]) if v3 else bytes([7])
+            transmit((DETECT if generation == 0 else b"") + b"\0" + le(len(request)) + request)
+            if generation == 0:
+                self.assertEqual(read_packet() if mode.endswith("cgp") else exact(sock, 6), DETECT)
+            for module in [2, 5, 4, 4, 3, 0]:
+                self.assertEqual(read_packet()[6], module)
+            pd = bytes([12, 0, 1, 4, 0, 0, 0, 0, 11, 0, 0, 0])
+            wd = bytes([40, 0, 0, 2]) + bytes(28) + bytes([4, 0, 36, 0, 0, 0, 4, 0])
+            if v3:
+                wd = wd[:30] + b"\x03" + wd[31:]
+            transmit(b"\x02" + le(12) + pd + b"\x02" + le(40) + wd)
+            self.assertEqual(read_packet(), bytes([4, 0, 0]))
+        return handshake, transmit, read_packet
+
+    def test_pre_frame_failures_are_distinct_and_private(self):
+        vectors = {k: bytes(v) for k, v in json.loads(VECTORS.read_text()).items()}
+        marker = b"private-operand\n"
+        bad_depth = vectors["init"][:6] + b"\x7f" + marker
+
+        def frame(body):
+            return le(len(body)) + body
+
+        def thinwire(commands):
+            return frame(bytes([0, 48, len(commands) + 1, 9]) + commands)
+
+        cases = [
+            ("eof", None, "layer=socket-read reason=peer-eof"),
+            ("finish", None, "layer=cgp reason=peer closed before first image"),
+            ("cgp", None, "layer=cgp reason=unsupported CGP command opcode=0xFE"),
+            ("v3", frame(bytes([0, 0, 0, 255])), "layer=v3 reason=V3 compression not negotiated"),
+            ("basic", frame(b"\xff" + marker), "layer=basic reason=unknown Basic header"),
+            ("wd", frame(b"\0\xff" + marker), "reason=unsupported WD packet opcode=0xFF"),
+            ("depth", thinwire(bad_depth), "reason=unsupported Thinwire INIT depth opcode=0x90"),
+            ("draw", thinwire(vectors["init"] + b"\xff" + marker),
+             "reason=unsupported Thinwire opcode opcode=0xFF"),
+        ]
+        for name, packet, expected in cases:
+            with self.subTest(case=name), self.connection("cgp") as (sock, child, _):
+                handshake, transmit, _ = self.protocol(sock, "cgp", vectors)
+                handshake(v3=name == "v3")
+                # Swift also accepts an abbreviated keepalive between writes.
+                sock.sendall(bytes([2, 5, 8]))
+                if name == "eof":
+                    sock.shutdown(socket.SHUT_WR)
+                elif name == "finish":
+                    sock.sendall(bytes([4, 3, 0, 1, 99]))
+                    self.assertEqual(exact(sock, 10), bytes([4, 4, 0, 1, 0, 4, 3, 0, 1, 0]))
+                elif name == "cgp":
+                    sock.sendall(bytes([1 + len(marker), 254]) + marker)
+                else:
+                    transmit(packet)
+                self.assertEqual(child.wait(timeout=4), 1)
+                lines = child.stderr.read().decode("ascii").splitlines()
+                self.assertEqual(lines[:2], ["Direct plain TCP / cgp",
+                                             "WD connected, PDCRYPT1, CTXTW desktop"])
+                self.assertEqual(len(lines), 3)
+                failure = lines[-1]
+                self.assertLessEqual(len(failure), 192)
+                self.assertTrue(failure.startswith("Direct session failure phase=first-image "), failure)
+                self.assertIn(expected, failure)
+                self.assertTrue(failure.endswith(" wd=v3" if name == "v3" else " wd=plain"), failure)
+                for private in ("private", "synthetic", "127.0.0.1", "example", "Editor", "store failed"):
+                    self.assertNotIn(private, failure)
+                self.assertEqual(child.stdout.read(), b"")

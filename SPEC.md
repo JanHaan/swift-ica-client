@@ -33,8 +33,13 @@ the direct store picker. The helper uses the selected direct route,
 honours TLS when requested, negotiates the winstation driver and
 Thinwire, and sends a 1024 × 768 image to the Wayland window. It forwards
 physical keys and pointer events and closes the transport on disconnect.
-Unsupported negotiation fails without starting another route. See
+Unsupported negotiation fails without starting another route. Session
+failures after planning have a separate diagnostic of at most 192 ASCII
+bytes, with fixed protocol and error labels and an optional command
+opcode. It omits server messages, addresses, identifiers, packet bodies
+and user input. See
 `test_interactive_wire` in `scripts/tests/test_direct.py`,
+`test_pre_frame_failures_are_distinct_and_private`,
 `test_desktop_over_direct_sockets` and
 `test_tls_rejects_untrusted_and_wrong_identity` in
 `scripts/tests/test_loopback.py`, and

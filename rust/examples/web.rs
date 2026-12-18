@@ -33,13 +33,13 @@ fn main() {
             None => None,
         },
     };
-    pipe::start_with(&mut store, |plan| {
+    pipe::start_with(&mut store, |plan, diagnostic| {
         if loopback {
             assert_eq!(plan.host, "127.0.0.1");
-            return pipe::interactive::connect(plan);
+            return pipe::interactive::connect(plan, diagnostic);
         }
         let session =
             ica_core::wd::Session::new(&plan.ica).map_err(|_| std::io::ErrorKind::InvalidInput)?;
-        pipe::interactive::run(session, peer::Peer::new(), false)
+        pipe::interactive::run(session, peer::Peer::new(), false, diagnostic)
     })
 }

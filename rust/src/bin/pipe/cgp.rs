@@ -93,8 +93,17 @@ pub struct Channel {
     stage: Stage,
     ack: u8,
     peer_close: Option<u8>,
+    pub(super) opcode: Option<u8>,
 }
 impl Channel {
+    pub(super) fn stage(&self) -> &'static str {
+        match self.stage {
+            Stage::Signature => "cgp-signature",
+            Stage::Bind => "cgp-bind",
+            Stage::Open => "cgp-open",
+            Stage::Connected => "cgp",
+        }
+    }
     pub fn finishing(&self) -> bool {
         self.peer_close.is_some()
     }
@@ -125,6 +134,7 @@ impl Channel {
     }
     // Caller supplies bounded socket reads. Retain at most one incomplete packet.
     pub fn feed(&mut self, chunk: &[u8], out: &mut impl Write) -> io::Result<Vec<u8>> {
+        self.opcode = None;
         self.pending.extend(chunk);
         let mut rest = self.pending.as_slice();
         let mut data = Vec::new();
@@ -141,7 +151,14 @@ impl Channel {
             let mut next = rest;
             let Ok(mut p) = blob(&mut next) else { break };
             rest = next;
+            self.opcode = None;
             let cmd = byte(&mut p)?;
+            self.opcode = Some(cmd);
+            // CGPSession accepts short keepalives. A bare reliability flag
+            // has no sequence or delta to apply. Never skip a data header.
+            if cmd == 5 && p == [8] && self.stage == Stage::Connected {
+                continue;
+            }
             if cmd == 2 && self.stage == Stage::Bind {
                 out.write_all(&open(p)?)?;
                 self.stage = Stage::Open;
@@ -262,6 +279,19 @@ mod tests {
             ch.finish(&mut out).unwrap();
             assert_eq!(out, [4, 4, 0, 2, 0, 4, 3, 0, 2, 0]);
         }
+    }
+
+    #[test]
+    fn short_keepalive_before_data() {
+        let mut ch = Channel {
+            stage: Stage::Connected,
+            ..Default::default()
+        };
+        let mut out = vec![];
+        assert_eq!(ch.feed(&[2, 5, 8, 2, 10, 42], &mut out).unwrap(), [42]);
+        assert!(out.is_empty());
+        assert_eq!(ch.ack, 1);
+        assert!(ch.feed(&[3, 5, 8, 2], &mut out).is_err());
     }
 
     #[test]

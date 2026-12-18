@@ -16,3 +16,4 @@ A decision is a rule that was a choice: what was chosen, the alternative, and wh
 | [D-66](decisions/D-66.md) | Isolate direct StoreFront planning in a Rust process | yes |
 | [D-86](decisions/D-86.md) | Live and synthetic coverage for StoreFront acceptance | yes |
 | [D-96](decisions/D-96.md) | Run direct Linux sessions in the picker helper | yes |
+| [D-97](decisions/D-97.md) | Limit direct session failure reports to protocol context | yes |

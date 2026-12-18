@@ -17,6 +17,7 @@ Rust to select a resource and prepare a launch plan on Mac and Linux.
 Both stop before connecting by default. Linux also offers an experimental
 [interactive mode](../README.md#experimental-linux-interactive-session)
 with a single Wayland window, GDI Thinwire, keyboard and pointer input,
-and disconnect. Interactive evidence is synthetic only. The maintainer verified
-the Linux planner against a live store. Both planners passed synthetic
-checks. Live Mac direct planning remains unverified.
+disconnect and bounded session diagnostics. The maintainer reached WD
+connection on Linux. Display and input have synthetic evidence only.
+The maintainer verified the Linux planner against a live store. Both
+planners passed synthetic checks. Live Mac direct planning remains unverified.
