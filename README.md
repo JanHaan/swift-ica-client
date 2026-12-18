@@ -231,7 +231,11 @@ Basic ICA encryption is only obfuscation. An HTTPS store alone does not
 protect that session.
 
 The current subset uses a fixed 1024 × 768 GDI Thinwire surface, physical
-PC keys and three mouse buttons. It handles uncompressed WD traffic and
+PC keys and three mouse buttons. If the launch file omits a usable
+keyboard layout, the helper assumes German. A WD reset blanks the window
+and suspends input until a new image arrives. The helper allows up to
+three resets, with 20 seconds to renegotiate and 90 seconds for the
+first image after negotiation. It handles uncompressed WD traffic and
 zero-power V3 framing. Servers requiring compression, video, other
 drawing orders or extra channels can end the session. There is no
 reconnect, seamless integration, clipboard or audio on this path.
@@ -246,6 +250,12 @@ decodes input from the helper and sends Thinwire updates. A letter key
 changes the left half and a click changes the right half. Close the
 window and check for `Direct session closed`. This exercises the session
 pipeline without testing a real server or network.
+
+The platform worker also tests real sockets on loopback with synthetic
+peers. Its pinned shell uses OpenSSL to create temporary certificates
+for the test process. The tests cover TCP and TLS, with and without CGP,
+including rejection of untrusted and mismatched certificates. They
+exercise the GTK message and input code without opening a window.
 
 ## Offline Wayland demo
 

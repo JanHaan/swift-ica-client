@@ -81,6 +81,15 @@ class PipeTests(unittest.TestCase):
         self.assertFalse(pipes.failed.is_set())
         self.assertEqual(pipes.frame, b"x" * ui.SIZE)
 
+    def test_reset_discards_old_frame_and_readiness(self):
+        stream = BytesIO(b'{"ready":true}\n{"frame":3145728}\n' + bytes(ui.SIZE)
+                         + b'{"reset":true}\n{"closed":true}\n')
+        pipes = ui.Pipes(type("Child", (), {"stdout": stream})())
+        pipes.read()
+        self.assertTrue(pipes.reset and pipes.closed)
+        self.assertFalse(pipes.ready)
+        self.assertIsNone(pipes.frame)
+
     def test_binary_frame_boundary(self):
         pixels = b"\xff\n\x00\r" * (1024 * 768)
         stream = BytesIO(b'{"ready": true}\n{"frame":3145728}\n' + pixels + b'{"closed":true}\n')

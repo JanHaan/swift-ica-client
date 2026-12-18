@@ -14,6 +14,7 @@ pub enum Action {
     Send(Vec<u8>),
     Frame(Vec<u8>),
     Ready,
+    Reset,
     Closed,
 }
 #[derive(Clone, Copy, PartialEq)]
@@ -31,6 +32,7 @@ pub struct Session {
     phase: Phase,
     offer: Offer,
     remaining: Option<u8>,
+    resets: u8,
     saw_crypt: bool,
     saw_wd: bool,
     wire: Wire,
@@ -57,6 +59,7 @@ impl Session {
             phase: Phase::New,
             offer: Offer::default(),
             remaining: None,
+            resets: 0,
             saw_crypt: false,
             saw_wd: false,
             wire: Wire::new()?,
@@ -89,6 +92,11 @@ impl Session {
             out.push(Action::Send(vec![5, 1, 2]));
         }
         if reason == 0 {
+            if self.resets >= 3 {
+                return Err("WD reset limit");
+            }
+            self.resets += 1;
+            out.push(Action::Reset);
             self.phase = Phase::Request;
             self.offer = Offer::default();
             self.remaining = None;
@@ -596,7 +604,18 @@ mod tests {
         let out = s.receive(&data).unwrap();
         assert_eq!(&sent(&out[0])[3..], encrypt(key, &mut tx, &[63, 1, 2]));
         assert_eq!(&sent(&out[1])[3..], encrypt(key, &mut tx, &[5, 1, 2]));
-        assert_eq!(sent(&out[2])[0], 1);
-        assert_eq!(out.len(), 8);
+        assert!(matches!(out[2], Action::Reset));
+        assert_eq!(sent(&out[3])[0], 1);
+        assert_eq!(out.len(), 9);
+        assert!(s.input(&json!({"key":30,"down":true})).unwrap().is_empty());
+    }
+    #[test]
+    fn bounded_renegotiation() {
+        let mut s = session();
+        s.receive(DETECT).unwrap();
+        for _ in 0..3 {
+            assert!(matches!(s.receive(&[5, 1, 0]).unwrap()[1], Action::Reset));
+        }
+        assert!(s.receive(&[5, 1, 0]).is_err());
     }
 }

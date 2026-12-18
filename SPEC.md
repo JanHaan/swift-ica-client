@@ -34,5 +34,8 @@ honours TLS when requested, negotiates the winstation driver and
 Thinwire, and sends a 1024 × 768 image to the Wayland window. It forwards
 physical keys and pointer events and closes the transport on disconnect.
 Unsupported negotiation fails without starting another route. See
-`test_interactive_wire` in `scripts/tests/test_direct.py` and
+`test_interactive_wire` in `scripts/tests/test_direct.py`,
+`test_desktop_over_direct_sockets` and
+`test_tls_rejects_untrusted_and_wrong_identity` in
+`scripts/tests/test_loopback.py`, and
 `directSessionWireParity` in `Tests/ICAKitTests/DirectSessionTests.swift`.

@@ -55,10 +55,26 @@ pub fn connect(p: DirectPlan) -> io::Result<()> {
         p.framing
     );
     let session = Session::new(&p.ica).map_err(|_| InvalidData)?;
-    let tcp = (p.host.as_str(), p.port)
-        .to_socket_addrs()?
-        .take(4)
-        .find_map(|a| TcpStream::connect_timeout(&a, TIMEOUT).ok())
+    let host = p.host.clone();
+    let port = p.port;
+    let (addresses, result) = mpsc::sync_channel(1);
+    // getaddrinfo can outlast the helper's deadline. No shared runtime waits
+    // for the resolver thread when this single-session process exits.
+    std::thread::spawn(move || {
+        let _ = addresses.send(
+            (host.as_str(), port)
+                .to_socket_addrs()
+                .map(|list| list.take(4).collect::<Vec<_>>()),
+        );
+    });
+    let started = Instant::now();
+    let peers = result.recv_timeout(TIMEOUT).map_err(|_| TimedOut)??;
+    let tcp = peers
+        .iter()
+        .find_map(|addr| {
+            let remaining = TIMEOUT.checked_sub(started.elapsed())?;
+            TcpStream::connect_timeout(addr, remaining).ok()
+        })
         .ok_or(NotConnected)?;
     tcp.set_nodelay(true)?;
     tcp.set_read_timeout(Some(TIMEOUT))?;
@@ -186,6 +202,9 @@ fn drive(
             started = true;
         }
         for action in session.receive(payload).map_err(|_| InvalidData)? {
+            if matches!(action, Action::Reset) {
+                deadline = Instant::now() + TIMEOUT;
+            }
             if matches!(action, Action::Ready) {
                 deadline = Instant::now() + Duration::from_secs(90);
             }
@@ -213,6 +232,10 @@ fn emit(
             } else {
                 wire.write_all(&bytes)?
             }
+        }
+        Action::Reset => {
+            *ready = false;
+            ui.write_all(b"{\"reset\":true}\n")?;
         }
         Action::Ready => {
             eprintln!("WD connected, PDCRYPT1, CTXTW desktop");

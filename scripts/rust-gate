@@ -45,7 +45,7 @@ tar -xf "$tmp/source.tar" -C "$tmp/src"
             cargo build --locked --manifest-path rust/Cargo.toml
             cargo test --locked --manifest-path rust/Cargo.toml
             cargo build --locked --manifest-path rust/Cargo.toml --example web
-            ICA_TEST_WEB="$PWD/target/debug/examples/web" python3 -m unittest scripts.tests.test_direct
+            ICA_TEST_WEB="$PWD/target/debug/examples/web" python3 -m unittest scripts.tests.test_direct scripts.tests.test_interactive scripts.tests.test_loopback
             if [ "$1" = mac ]; then
                 cargo build --locked --manifest-path rust/Cargo.toml --example planner
             fi

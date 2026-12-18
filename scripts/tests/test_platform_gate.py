@@ -77,7 +77,7 @@ class PlatformGateTests(unittest.TestCase):
                 if [ "$keep" = no ]; then unset https_proxy; fi
                 exec "$@"
             """)
-            stub("python3", 'test "$*" = "-m unittest scripts.tests.test_direct" && test -n "$ICA_TEST_WEB"')
+            stub("python3", 'test "$*" = "-m unittest scripts.tests.test_direct scripts.tests.test_interactive scripts.tests.test_loopback" && test -n "$ICA_TEST_WEB"')
             stub("swift", """
                 test "$*" = "test --filter rustPlannerIntegration|directPlannerIntegration"
                 if [ -z "${SKIP_TEST:-}" ]; then

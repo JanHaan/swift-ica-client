@@ -26,7 +26,7 @@ def receive(stream):
     header = line(stream, 128)
     if not isinstance(header, dict) or len(header) != 1:
         raise ValueError
-    for event in ("ready", "closed"):
+    for event in ("ready", "reset", "closed"):
         if header.get(event) is True:
             return event
     if type(header.get("frame")) is not int or header["frame"] != SIZE:
@@ -94,7 +94,7 @@ class Pipes:
         self.events = queue.Queue(maxsize=256)
         self.lock = threading.Lock()
         self.frame = None
-        self.ready = self.closed = False
+        self.ready = self.closed = self.reset = False
         self.failed = threading.Event()
         self.stop = threading.Event()
 
@@ -106,7 +106,11 @@ class Pipes:
                     if message == "closed":
                         self.closed = True
                         return
-                    if message == "ready":
+                    if message == "reset":
+                        self.reset = True
+                        self.ready = False
+                        self.frame = None
+                    elif message == "ready":
                         self.ready = True
                     else:
                         self.frame = message
@@ -181,9 +185,17 @@ def run(child, display):
         with pipes.lock:
             ready, closed = pipes.ready, pipes.closed
             frame, pipes.frame = pipes.frame, None
+            reset, pipes.reset = pipes.reset, False
         if closed or pipes.failed.is_set() or (deadline and time.monotonic() >= deadline):
             loop.quit()
         elif deadline is None:
+            if reset:
+                inputs.ready = False
+                inputs.keys.clear()
+                inputs.buttons = 0
+                surface = None
+                canvas.queue_draw()
+                window.set_title("ICAViewer — Connecting")
             if ready and not inputs.ready:
                 inputs.ready = True
                 window.set_title("ICAViewer")

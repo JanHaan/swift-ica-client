@@ -258,8 +258,9 @@ checks. Live Mac direct was not exercised.
 
 ### R2.20 — Complete an interactive session
 
-Status: active
+Status: blocked
 Depends on: R2.10
+Blocked because: The maintainer has yet to demonstrate a real interactive application on the Linux workstation.
 
 Connect to the selected application, negotiate the required channels,
 render the remote image and forward input. Exercise the Swift and Rust
