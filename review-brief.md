@@ -3,8 +3,8 @@
 You review R2.20 and change nothing: no edit, no commit, no push.  You
 did not write it, and its author's reasoning is not evidence; the tree is.
 
-- Worktree: /Users/jan/src/ica-roadmap-public-r2-20, branch r2-20 at 86c0a05f8c55325406e579d7cb6a95048d18f8dc
-- The change: `git diff main...86c0a05f8c55325406e579d7cb6a95048d18f8dc`
+- Worktree: /Users/jan/src/ica-roadmap-public-r2-20, branch r2-20 at 3fb491863e4528ab5ad867f1b41d5dd5db00f762
+- The change: `git diff main...3fb491863e4528ab5ad867f1b41d5dd5db00f762`
 - The author's journal and report: /Users/jan/src/ica-roadmap-public/.git/items/R2.20
 
 ## Diff summary
@@ -20,7 +20,7 @@ README.md                                      |  42 ++
  docs/decisions/D-96.md                         |  16 +
  flake.nix                                      |   2 +-
  linux/direct.py                                |  67 +-
- linux/interactive.py                           | 260 ++++++++
+ linux/interactive.py                           | 278 +++++++++
  rust/Cargo.lock                                |   2 +
  rust/Cargo.toml                                |   2 +
  rust/examples/web.rs                           |  38 +-
@@ -37,10 +37,10 @@ README.md                                      |  42 ++
  rust/tests/support/peer.rs                     | 141 +++++
  scripts/rust-gate                              |   2 +-
  scripts/tests/test_direct.py                   |  47 ++
- scripts/tests/test_interactive.py              | 150 +++++
+ scripts/tests/test_interactive.py              | 185 ++++++
  scripts/tests/test_loopback.py                 | 177 ++++++
  scripts/tests/test_platform_gate.py            |   2 +-
- 30 files changed, 3985 insertions(+), 39 deletions(-)
+ 30 files changed, 4038 insertions(+), 39 deletions(-)
 ```
 
 ## What was asked
@@ -77,8 +77,8 @@ Write your findings to a file, most serious first, each with the file and
 line, what is wrong and how you know.  Then record the verdict, which is
 the whole of your authority here:
 
-    python3 scripts/item.py review R2.20 --commit 86c0a05f8c55 --by YOU --pass --findings FILE
-    python3 scripts/item.py review R2.20 --commit 86c0a05f8c55 --by YOU --fail --findings FILE
+    python3 scripts/item.py review R2.20 --commit 3fb491863e45 --by YOU --pass --findings FILE
+    python3 scripts/item.py review R2.20 --commit 3fb491863e45 --by YOU --fail --findings FILE
 
 The findings file may be anywhere; the tool keeps a copy with the item.
 The commit named is the one you were briefed on: if the branch has moved
