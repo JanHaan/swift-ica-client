@@ -9,3 +9,5 @@ mod tests {
 }
 pub mod launch;
 pub mod store;
+pub mod thinwire;
+pub mod wd;

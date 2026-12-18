@@ -144,6 +144,8 @@ name = "ica-core"
 version = "0.0.0"
 dependencies = [
  "roxmltree",
+ "rustls",
+ "rustls-native-certs",
  "serde_json",
  "unicode-segmentation",
  "ureq",

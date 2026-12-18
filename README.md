@@ -215,6 +215,36 @@ Linux. Mac direct planning has synthetic coverage only. The platform worker
 builds a scripted Rust store and tests the Python picker on both platforms
 and the Swift picker on Mac.
 
+## Experimental Linux interactive session
+
+On a trusted network, build the helper as above and run
+`nix develop .#wayland -c python3 linux/direct.py --connect`.
+The same prompts now lead to a single GTK window. Type and click in the
+window. Close it to disconnect. This does not request Windows logoff.
+
+The helper follows the direct ICA file. It supports raw TCP, a fresh CGP
+channel, and TLS with CGP or unauthenticated SOCKS5. TLS validates the
+planned host against system roots. A store can also request **plain TCP**.
+Basic ICA encryption is only obfuscation. An HTTPS store alone does not
+protect that session.
+
+The current subset uses a fixed 1024 × 768 GDI Thinwire surface, physical
+PC keys and three mouse buttons. It handles uncompressed WD traffic and
+zero-power V3 framing. Servers requiring compression, video, other
+drawing orders or extra channels can end the session. There is no
+reconnect, seamless integration, clipboard or audio on this path.
+Live application interaction on Linux remains unverified.
+
+For a network-free check, build
+`cargo build --locked --manifest-path rust/Cargo.toml --example web` in
+the pinned shell. Then run
+`nix develop .#wayland -c python3 linux/direct.py --synthetic`.
+This selects the synthetic Editor automatically. Its in-memory peer
+decodes input from the helper and sends Thinwire updates. A letter key
+changes the left half and a click changes the right half. Close the
+window and check for `Direct session closed`. This exercises the session
+pipeline without testing a real server or network.
+
 ## Offline Wayland demo
 
 On Linux with a Wayland compositor, run

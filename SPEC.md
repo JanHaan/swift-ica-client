@@ -27,3 +27,12 @@ They accept HTTPS stores with a single standard ExplicitForms password
 form. They refuse redirects and gateway plans. Errors omit credentials,
 tickets and server messages. See `direct_store` and
 `failures_stop_without_echo_or_resubmission` in `rust/tests/store.rs`.
+
+[0040] On Linux, only an explicit `--connect` requests a session from
+the direct store picker. The helper uses the selected direct route,
+honours TLS when requested, negotiates the winstation driver and
+Thinwire, and sends a 1024 × 768 image to the Wayland window. It forwards
+physical keys and pointer events and closes the transport on disconnect.
+Unsupported negotiation fails without starting another route. See
+`test_interactive_wire` in `scripts/tests/test_direct.py` and
+`directSessionWireParity` in `Tests/ICAKitTests/DirectSessionTests.swift`.

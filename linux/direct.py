@@ -1,31 +1,44 @@
-"""Terminal resource picker for direct StoreFront planning."""
+"""Terminal resource picker for direct StoreFront planning and launch."""
+import argparse
 import getpass
-import json
 from pathlib import Path
 import subprocess
 import sys
 import warnings
 
+if __package__:
+    from . import interactive
+else:
+    import interactive
 
-def plan(command, site, user, password, select):
-    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                          text=True, encoding="utf-8") as child:
+
+def pick(command, site, user, password, select, *, connect):
+    request = dict(site=site, user=user, password=password)
+    if connect:
+        request["interactive"] = True
+    with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
         try:
-            def send(value):
-                print(json.dumps(value), file=child.stdin, flush=True)
-
-            send(dict(site=site, user=user, password=password))
-            names = json.loads(child.stdout.readline())
-            index = select(names)
-            if not 0 <= index < len(names):
+            interactive.send(child.stdin, request)
+            names = interactive.line(child.stdout, 8 << 20)
+            if not isinstance(names, list) or not all(isinstance(n, str) for n in names):
                 raise ValueError
-            send(index)
-            result = json.loads(child.stdout.readline())
-            if child.wait():
+            index = select(names)
+            if type(index) is not int or not 0 <= index < len(names):
+                raise ValueError
+            interactive.send(child.stdin, index)
+            if connect:
+                return interactive.run(child)
+            result = interactive.line(child.stdout, 65536)
+            if child.wait(timeout=5):
                 raise ValueError
             return result
         finally:
-            child.stdin.close()
+            if child.poll() is None:
+                child.kill()
+
+
+def plan(command, site, user, password, select):
+    return pick(command, site, user, password, select, connect=False)
 
 
 def choose(names):
@@ -35,15 +48,26 @@ def choose(names):
 
 
 def main():
+    parser = argparse.ArgumentParser(description="Plan a direct launch and exit by default.")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--connect", action="store_true", help="open a Wayland session")
+    mode.add_argument("--synthetic", action="store_true", help="use the offline Wayland test peer")
+    args = parser.parse_args()
     helper = Path(__file__).resolve().parents[1] / "rust/target/debug/direct"
     warnings.simplefilter("error", getpass.GetPassWarning)
     try:
-        site = input("HTTPS store URL > ")
-        user = input("User > ")
-        plan([helper], site, user, getpass.getpass(), choose)
-    except (OSError, EOFError, ValueError, getpass.GetPassWarning, KeyboardInterrupt):
-        sys.exit("Direct planning failed")
-    print("Direct launch plan ready")
+        if args.synthetic:
+            pick([helper.parent / "examples/web", "session"],
+                 "https://store.example/Citrix/StoreWeb", "example", "private-password",
+                 lambda names: 0, connect=True)
+        else:
+            site = input("HTTPS store URL > ")
+            user = input("User > ")
+            pick([helper], site, user, getpass.getpass(), choose, connect=args.connect)
+    except (OSError, EOFError, ValueError, RecursionError, ImportError, subprocess.TimeoutExpired,
+            getpass.GetPassWarning, KeyboardInterrupt):
+        sys.exit("Direct session failed" if args.connect or args.synthetic else "Direct planning failed")
+    print("Direct session closed" if args.connect or args.synthetic else "Direct launch plan ready")
 
 
 if __name__ == "__main__":

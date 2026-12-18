@@ -188,6 +188,7 @@ pub struct DirectPlan {
     pub framing: &'static str,
     // Preserve launch fields for session setup, never for diagnostics.
     pub ica: String,
+    pub socks_target: Option<(String, u16)>,
 }
 
 fn direct(ica: String) -> Result<DirectPlan> {
@@ -224,6 +225,10 @@ fn direct(ica: String) -> Result<DirectPlan> {
         launch::Framing::Raw => "raw",
     };
     Ok(DirectPlan {
+        socks_target: match p.framing {
+            launch::Framing::Socks { target, .. } => Some((target.host.into(), target.port)),
+            _ => None,
+        },
         host: p.endpoint.host.into(),
         port: p.endpoint.port,
         tls: p.tls,
