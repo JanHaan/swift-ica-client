@@ -888,6 +888,28 @@ mod tests {
     }
 
     #[test]
+    fn cached_rle_keeps_input_and_output_bounds() {
+        // 6x2 V1. Only the implicit fill/copy may be clipped. The rest of
+        // the cache object must be consumed exactly, including escape bytes.
+        for (payload, error) in [
+            (&[0x75, 13][..], "excessive Thinwire literals"),
+            (&[0x35, 13], "excessive Thinwire literals"),
+            (&[0x57, 13], "excessive Thinwire run code"),
+            (&[0x3f, 12, 13], "excessive Thinwire run code"),
+            (&[0xd7, 255, 255], "truncated Thinwire bitmap"),
+            (&[0x63, 11, 51, 34], "truncated Thinwire bitmap"),
+            (&[0x63, 11, 51, 34, 17, 0], "trailing bitmap bytes"),
+        ] {
+            let mut d = ready();
+            let mut cmd = vec![0xa6, (3 + payload.len()) as u8, 1, 0x15, 0x0d];
+            cmd.extend(payload);
+            cmd.extend([0xa1, 0, 0, 0]);
+            assert_eq!(d.receive(&cmd).unwrap_err(), error);
+            assert_eq!(d.failed_opcode(), Some(0xa1));
+        }
+    }
+
+    #[test]
     fn bounded_draw_and_decode() {
         // 12 pixels, run encoded with a full-width extended count.
         let mut d = ready();

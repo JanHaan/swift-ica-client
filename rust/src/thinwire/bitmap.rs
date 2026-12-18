@@ -208,8 +208,14 @@ fn rle(r: &mut Reader, format: u8, width: usize, n: usize, out: &mut Vec<u32>) -
         let explicit = header & 64 != 0;
         let copy = header & 128 != 0;
         let left = n - out.len();
-        if lit > left || (lit < left && run >= left - lit) {
-            return Err("excessive Thinwire run");
+        if lit > left {
+            return Err("excessive Thinwire literals");
+        }
+        // Swift TWRLEDecoder.fill/copy stop at the bitmap edge. A terminal
+        // run can extend past it, even after an exact literal ending. Bound
+        // the encoded count independently before adding the implicit pixel.
+        if run > n {
+            return Err("excessive Thinwire run code");
         }
         if let Some(state) = v2.as_mut().filter(|_| explicit && lit > 0) {
             state.literals(r, depth, lit, out)?;
@@ -234,7 +240,7 @@ fn rle(r: &mut Reader, format: u8, width: usize, n: usize, out: &mut Vec<u32>) -
         if out.len() == n {
             break;
         }
-        for _ in 0..=run {
+        for _ in 0..(run + 1).min(n - out.len()) {
             out.push(if copy { above(out, width) } else { cur });
         }
         if !explicit && out.len() < n {

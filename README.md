@@ -241,8 +241,10 @@ drawing orders or extra channels can end the session. There is no
 reconnect, seamless integration, clipboard or audio on this path.
 Raw indexed bitmaps, cached regions and palette changes are supported.
 Pattern brushes use their first pixel as a solid colour. Compressed
-indexed bitmaps remain unsupported. The first live Linux attempt reached
-WD connection but no first image was reported.
+indexed bitmaps remain unsupported. A live Linux retry reached Thinwire
+drawing and stopped at a cached bitmap (0xA1) before the first image.
+Synthetic tests now match Swift when a final RLE fill or copy extends
+past the bitmap edge. Live display and input remain unverified.
 
 If the helper reports `Direct session failure`, share only that line
 and whether `READY` appeared. The line gives the phase, protocol progress,

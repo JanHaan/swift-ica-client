@@ -193,6 +193,40 @@ class Loopback(unittest.TestCase):
             self.assertEqual(read_packet(), bytes([4, 0, 0]))
         return handshake, transmit, read_packet
 
+    def test_v3_cached_rle_first_image(self):
+        vectors = {k: bytes(v) for k, v in json.loads(VECTORS.read_text()).items()}
+        black, red = "000000ff", "0000ffff"
+        cases = [
+            ("terminalFill", [["332211ff"] * 6] * 2),
+            ("terminalCopy", [["563412ff", "b8b8b8ff", "b8b8b8ff", black]] * 3),
+            ("terminalBreak", [[red] * 8, [red, black] + [red] * 6]),
+        ]
+        for name, rows in cases:
+            with self.subTest(name=name), self.connection("cgp") as (sock, child, send):
+                handshake, transmit, read_packet = self.protocol(sock, "cgp", vectors)
+                handshake(v3=True)
+                # Uncompressed V3 channel 9 with a one-byte length.
+                draw = vectors["init"] + vectors[name]
+                body = b"\0" + draw + bytes([len(draw) * 2, 38])
+                transmit(le(len(body)) + body)
+                ready = child.stdout.readline()
+                if not ready:
+                    self.fail(child.stderr.read())
+                self.assertEqual(json.loads(ready), {"ready": True})
+                self.assertEqual(json.loads(child.stdout.readline()), {"frame": 3145728})
+                pixels = child.stdout.read(3145728)
+                for y, row in enumerate(rows):
+                    start = 4096 * y
+                    expected = bytes.fromhex("".join(row) + black)
+                    self.assertEqual(pixels[start:start + len(expected)], expected)
+                end = 4096 * len(rows)
+                self.assertEqual(pixels[end:end + 4], bytes.fromhex(black))
+                for opcode in (58, 6):
+                    self.assertEqual(read_packet()[3], opcode)
+                send({"close": True})
+                self.assertEqual(json.loads(child.stdout.readline()), {"closed": True})
+                self.assertEqual(child.wait(timeout=4), 0)
+
     def test_reset_before_first_image_is_not_success(self):
         vectors = {k: bytes(v) for k, v in json.loads(VECTORS.read_text()).items()}
         with self.connection("cgp") as (sock, child, _):
