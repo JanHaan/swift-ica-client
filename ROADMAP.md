@@ -226,12 +226,15 @@ phase proves integration only.
 
 ## R2 — Use one published app on Linux
 
-Live acceptance is a maintainer-run demonstration on the existing internal
-StoreFront deployment and the Mac gateway route. The maintainer selects the
-target, signs in locally and reports the result. Agents use synthetic inputs
-only. No credentials enter project records. If a route or account is
-unavailable, complete offline work and mark the affected item blocked
-until the demonstration can run. Both Mac routes are required.
+The maintainer must demonstrate direct StoreFront access on Linux against
+the existing internal deployment and gateway access on Mac. The earlier
+Mac gateway success counts for that live requirement (D-86). Live Mac
+direct access is optional. Exercise it on the local test farm when available.
+
+The maintainer selects the target, signs in locally and reports the result.
+Agents use synthetic inputs only. No credentials enter project records.
+If a required demonstration cannot run, complete offline work and mark the
+affected item blocked until the missing evidence is available.
 
 ### R2.10 — Launch through direct StoreFront
 
@@ -259,6 +262,7 @@ Record the route, negotiated features and limitations without session data.
 
 ### R2 gate
 
-Claim after the direct Linux workflow succeeds and the Mac regression run
-confirms existing direct and gateway behavior on both routes.
-Record missing coverage explicitly and leave the gate open until verified.
+Claim only after the live Linux direct workflow succeeds, the live Mac
+gateway requirement is met and synthetic Mac regression tests pass for
+both direct and gateway routes. Record missing coverage explicitly.
+Only the optional live Mac direct demonstration may be absent.

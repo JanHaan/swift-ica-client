@@ -14,3 +14,4 @@ A decision is a rule that was a choice: what was chosen, the alternative, and wh
 | [D-26](decisions/D-26.md) | Keep the Wayland fixture independent of the protocol | yes |
 | [D-46](decisions/D-46.md) | Keep the Rust planner comparison test-only | yes |
 | [D-66](decisions/D-66.md) | Isolate direct StoreFront planning in a Rust process | yes |
+| [D-86](decisions/D-86.md) | Live and synthetic coverage for StoreFront acceptance | yes |

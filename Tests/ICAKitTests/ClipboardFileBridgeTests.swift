@@ -205,34 +205,34 @@ private final class GDTHarness {
         let folder = URL(fileURLWithPath: "/nonexistent-staging")
         let w = ClipboardFileWait(plan: p, folder: folder, deadline: Date().addingTimeInterval(10))
         #expect(w.targets[1]?.path == "/nonexistent-staging/d/b.txt")
-        DispatchQueue.global().asyncAfter(deadline: .now() + 0.05) {
+        // The wait calls tick with its lock released. Deliver updates there so a busy
+        // global queue cannot strand the producer behind the blocked test.
+        let ready = w.wait(item: 0, interval: 0.01) {
             w.update(.progress(index: 0, bytes: 1))
             w.update(.file(index: 0, url: folder.appendingPathComponent("a.txt"), bytes: 2))
         }
-        var ticks = 0
-        #expect(w.wait(item: 0, interval: 0.01) { ticks += 1 } == .ready(folder.appendingPathComponent("a.txt")))
-        // The folder: one file fails, the other arrives → partial.
-        DispatchQueue.global().asyncAfter(deadline: .now() + 0.02) {
-            w.update(.fileFailed(index: 1, why: "test"))
+        #expect(ready == .ready(folder.appendingPathComponent("a.txt")))
+        // The folder resolves after both files are accounted for, before transfer completion.
+        w.update(.fileFailed(index: 1, why: "test"))
+        let partial = w.wait(item: 1, interval: 0.01) {
             w.update(.file(index: 2, url: folder.appendingPathComponent("d/c.txt"), bytes: 4))
-            w.update(.done(files: 2))
         }
-        #expect(w.wait(item: 1) == .partial(w.url(item: 1), failed: 1))
-        // `.done` may still be in flight on the other queue when item 1 resolves.
-        for _ in 0..<400 where !w.isFinished { Thread.sleep(forTimeInterval: 0.005) }
+        #expect(partial == .partial(w.url(item: 1), failed: 1))
+        #expect(!w.isFinished)
+        w.update(.done(files: 2))
         #expect(w.isFinished && w.progress == (6, 9))
     }
 
     @Test func failuresAndTimeoutsEndTheWait() throws {
         let p = try plan()
         let w = ClipboardFileWait(plan: p, folder: URL(fileURLWithPath: "/x"), deadline: Date().addingTimeInterval(10))
-        DispatchQueue.global().asyncAfter(deadline: .now() + 0.02) { w.update(.failed("host error")) }
-        #expect(w.wait(item: 1) == .failed("host error"))
+        let failure = w.wait(item: 1, interval: 0.01) {
+            w.update(.failed("host error"))
+        }
+        #expect(failure == .failed("host error"))
         #expect(w.failureReason == "host error")
-        let late = ClipboardFileWait(plan: p, folder: URL(fileURLWithPath: "/x"), deadline: Date().addingTimeInterval(0.05))
-        let started = Date()
+        let late = ClipboardFileWait(plan: p, folder: URL(fileURLWithPath: "/x"), deadline: .distantPast)
         #expect(late.wait(item: 0) == .timedOut)
-        #expect(Date().timeIntervalSince(started) < 2)
         // `done` without a file: that file failed.
         let short = ClipboardFileWait(plan: p, folder: URL(fileURLWithPath: "/x"), deadline: Date().addingTimeInterval(10))
         short.update(.done(files: 0))
