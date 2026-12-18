@@ -209,9 +209,11 @@ a direct plan and exits before session setup. Existing Mac sign-in and
 gateway paths are unchanged.
 
 This experimental path requires a trusted certificate, a standard single
-password form and relative Resources launch paths. It has synthetic
-coverage only. The platform worker builds a scripted Rust store and tests
-the Python picker on both platforms and the Swift picker on Mac.
+password form and relative Resources launch paths. The maintainer verified
+sign-in, resource selection and launch planning against a live store on
+Linux. Mac direct planning has synthetic coverage only. The platform worker
+builds a scripted Rust store and tests the Python picker on both platforms
+and the Swift picker on Mac.
 
 ## Offline Wayland demo
 

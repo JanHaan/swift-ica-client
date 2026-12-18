@@ -238,15 +238,23 @@ affected item blocked until the missing evidence is available.
 
 ### R2.10 — Launch through direct StoreFront
 
-Status: blocked
+Status: complete
 Depends on: R1.30, R1.40
-Blocked because: Maintainer demonstration of Linux direct and both Mac routes is pending.
 
 Implement direct sign-in, enumeration and launch in Rust. Exercise the
 same core from both frontends. Preserve the existing Mac gateway route.
 Exit evidence: synthetic sign-in and failure tests pass on both platforms.
 A direct store lists resources and returns a launch plan on the Linux workstation
 without exposing credentials or tickets in diagnostics.
+
+Done: Both terminal clients use Rust for direct sign-in, enumeration and
+launch planning. The store tests cover domain selection and ICA section
+precedence. `directPlannerIntegration` and `test_direct` exercise success
+and failure. On 2026-12-18 the maintainer signed in on Linux with a
+domain-qualified account, listed resources and selected one. The client
+confirmed a direct launch plan and stopped before session setup. The earlier
+Mac gateway success counts under D-86. Both Mac routes passed synthetic
+checks. Live Mac direct was not exercised.
 
 ### R2.20 — Complete an interactive session
 

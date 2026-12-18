@@ -14,4 +14,6 @@ It makes no ICA connection.
 
 The [direct terminal planners](../README.md#direct-store-planning) use
 Rust to select a resource and prepare a launch plan on Mac and Linux.
-They stop before connecting to the application. Coverage is synthetic.
+They stop before connecting to the application. The maintainer verified
+the Linux planner against a live store. Both planners passed synthetic
+checks. Live Mac direct planning remains unverified.
