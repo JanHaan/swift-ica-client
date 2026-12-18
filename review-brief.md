@@ -3,40 +3,44 @@
 You review R2.20 and change nothing: no edit, no commit, no push.  You
 did not write it, and its author's reasoning is not evidence; the tree is.
 
-- Worktree: /Users/jan/src/ica-roadmap-public-r2-20, branch r2-20 at db6bde996c5f79d157e96c6526c68f3ec9567704
-- The change: `git diff main...db6bde996c5f79d157e96c6526c68f3ec9567704`
+- Worktree: /Users/jan/src/ica-roadmap-public-r2-20, branch r2-20 at 12d6f7908e7a388519274cbf0a61dc2d8f04ffe1
+- The change: `git diff main...12d6f7908e7a388519274cbf0a61dc2d8f04ffe1`
 - The author's journal and report: /Users/jan/src/ica-roadmap-public/.git/items/R2.20
 
 ## Diff summary
 
 ```text
-README.md                                      |  30 +
- ROADMAP.md                                     |   2 +-
- SPEC.md                                        |   9 +
- Tests/ICAKitTests/DirectSessionTests.swift     |  23 +
- Tests/ICAKitTests/Fixtures/direct-session.json |   8 +
+README.md                                      |  42 ++
+ ROADMAP.md                                     |   3 +-
+ SPEC.md                                        |  12 +
+ Tests/ICAKitTests/DirectSessionTests.swift     |  30 +
+ Tests/ICAKitTests/Fixtures/direct-session.json |   9 +
  docs/capabilities.md                           |   5 +-
  docs/decisions.md                              |   1 +
  docs/decisions/D-96.md                         |  16 +
- linux/direct.py                                |  66 +-
- linux/interactive.py                           | 237 +++++++
+ flake.nix                                      |   2 +-
+ linux/direct.py                                |  67 +-
+ linux/interactive.py                           | 257 ++++++++
  rust/Cargo.lock                                |   2 +
  rust/Cargo.toml                                |   2 +
- rust/examples/web.rs                           |  16 +-
- rust/src/bin/pipe/cgp.rs                       | 232 +++++++
- rust/src/bin/pipe/interactive.rs               | 249 ++++++++
+ rust/examples/web.rs                           |  38 +-
+ rust/src/bin/pipe/cgp.rs                       | 239 ++++++++
+ rust/src/bin/pipe/interactive.rs               | 282 +++++++++
  rust/src/bin/pipe/mod.rs                       |  31 +-
  rust/src/lib.rs                                |   2 +
- rust/src/store.rs                              |   5 +
+ rust/src/store.rs                              |  18 +-
  rust/src/thinwire.rs                           | 813 +++++++++++++++++++++++++
- rust/src/thinwire/bitmap.rs                    | 344 +++++++++++
- rust/src/wd.rs                                 | 602 ++++++++++++++++++
- rust/src/wd/modules.rs                         | 396 ++++++++++++
+ rust/src/thinwire/bitmap.rs                    | 348 +++++++++++
+ rust/src/wd.rs                                 | 621 +++++++++++++++++++
+ rust/src/wd/modules.rs                         | 380 ++++++++++++
  rust/src/wd/wire.rs                            | 232 +++++++
  rust/tests/support/peer.rs                     | 141 +++++
+ scripts/rust-gate                              |   2 +-
  scripts/tests/test_direct.py                   |  47 ++
- scripts/tests/test_interactive.py              | 129 ++++
- 26 files changed, 3608 insertions(+), 32 deletions(-)
+ scripts/tests/test_interactive.py              | 149 +++++
+ scripts/tests/test_loopback.py                 | 160 +++++
+ scripts/tests/test_platform_gate.py            |   2 +-
+ 30 files changed, 3914 insertions(+), 39 deletions(-)
 ```
 
 ## What was asked
@@ -45,8 +49,9 @@ README.md                                      |  30 +
 ### R2.20 — Complete an interactive session
 
 
-Status: active
+Status: blocked
 Depends on: R2.10
+Blocked because: The maintainer has yet to demonstrate a real interactive application on the Linux workstation.
 
 Connect to the selected application, negotiate the required channels,
 render the remote image and forward input. Exercise the Swift and Rust
@@ -72,8 +77,8 @@ Write your findings to a file, most serious first, each with the file and
 line, what is wrong and how you know.  Then record the verdict, which is
 the whole of your authority here:
 
-    python3 scripts/item.py review R2.20 --commit db6bde996c5f --by YOU --pass --findings FILE
-    python3 scripts/item.py review R2.20 --commit db6bde996c5f --by YOU --fail --findings FILE
+    python3 scripts/item.py review R2.20 --commit 12d6f7908e7a --by YOU --pass --findings FILE
+    python3 scripts/item.py review R2.20 --commit 12d6f7908e7a --by YOU --fail --findings FILE
 
 The findings file may be anywhere; the tool keeps a copy with the item.
 The commit named is the one you were briefed on: if the branch has moved
