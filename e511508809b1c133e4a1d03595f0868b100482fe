@@ -1,0 +1,4 @@
+Gate: passed on tree 0b2646076bec076ec3507ca3005ae8e31fea1356 at 2026-12-18T07:49Z
+Commands: python3 check.py; python3 -m unittest discover -s scripts/tests; python3 scripts/platform_gate.py; swift build; swift test
+Candidate: mac-acceptance (mac-acceptance)
+Review: mac-acceptance passed by gpt-6.3-astra-medium at 2026-12-18T07:44Z
