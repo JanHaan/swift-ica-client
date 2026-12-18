@@ -1,0 +1,84 @@
+{
+  "name": "R2.10",
+  "kind": "item",
+  "worktree": "/Users/jan/src/ica-roadmap-public-r2-10",
+  "branch": "r2-10",
+  "base": "3cc08a91743d0aa958929e452926fa2ccab0adc9",
+  "started": "2026-12-17T13:39Z",
+  "reserved": {
+    "decision": [
+      66,
+      75
+    ],
+    "row": [
+      64,
+      73
+    ],
+    "question": [
+      62,
+      71
+    ]
+  },
+  "gates": [
+    {
+      "commit": "b3662a8bcedcbd2e66008bbd34ac47732dadd588",
+      "tree": "7d417d23537ffcf6e23816cf02752543b5aefa61",
+      "passed": true,
+      "commands": [
+        "python3 check.py",
+        "python3 -m unittest discover -s scripts/tests",
+        "python3 scripts/platform_gate.py",
+        "swift build",
+        "swift test"
+      ],
+      "log": "/Users/jan/src/ica-roadmap-public/.git/items/done/R2.10/runs/gate-b3662a8bcedc-1.log",
+      "at": "2026-12-17T13:58Z"
+    },
+    {
+      "commit": "d8a219ff0d3843916fdab0b988807fc0617e5609",
+      "tree": "0e4da311d8914874e6536c84a8cba0e6a20f498d",
+      "passed": true,
+      "commands": [
+        "python3 check.py",
+        "python3 -m unittest discover -s scripts/tests",
+        "python3 scripts/platform_gate.py",
+        "swift build",
+        "swift test"
+      ],
+      "log": "/Users/jan/src/ica-roadmap-public/.git/items/done/R2.10/runs/gate-d8a219ff0d38-2.log",
+      "at": "2026-12-18T07:57Z"
+    }
+  ],
+  "clone": "MacBook-Pro-von-Jan.local:/Users/jan/src/ica-roadmap-public",
+  "reviews": [
+    {
+      "commit": "2f729604dd23c44c3ef6ea0d0f4ab99648890e56",
+      "change": "6a3b3c8f93a49007a9818d33dadfce657b4b2974",
+      "passed": false,
+      "by": "Claude Opus and Codex Astra",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/R2.10/reviews/1.md",
+      "at": "2026-12-17T13:49Z"
+    },
+    {
+      "commit": "b3662a8bcedcbd2e66008bbd34ac47732dadd588",
+      "change": "e7ffe690e2add8d6ed674eb5eaa367bbd0a2f032",
+      "passed": true,
+      "by": "Claude Opus 5.5 and Codex Astra medium",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/R2.10/reviews/2.md",
+      "at": "2026-12-17T13:52Z"
+    },
+    {
+      "commit": "d8a219ff0d3843916fdab0b988807fc0617e5609",
+      "change": "666aa3ebce56bd89950a318392b6f4fbb77784e4",
+      "passed": true,
+      "by": "Claude Opus 5.5 and Codex Astra medium",
+      "findings": "/Users/jan/src/ica-roadmap-public/.git/items/done/R2.10/reviews/3.md",
+      "at": "2026-12-18T07:52Z"
+    }
+  ],
+  "promoted": {
+    "commit": "d8a219ff0d3843916fdab0b988807fc0617e5609",
+    "via": "R2.10",
+    "at": "2026-12-18T07:57Z"
+  }
+}
