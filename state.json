@@ -33,6 +33,20 @@
       ],
       "log": "/Users/jan/src/ica-roadmap-public/.git/items/R2.20/runs/gate-3fb491863e45-1.log",
       "at": "2026-12-18T08:46Z"
+    },
+    {
+      "commit": "d01d1078ad11838ab7cf016e3130082323e4a98d",
+      "tree": "a46afd8f36f6703f5658eae1a592225ecdf30ef2",
+      "passed": true,
+      "commands": [
+        "python3 check.py",
+        "python3 -m unittest discover -s scripts/tests",
+        "python3 scripts/platform_gate.py",
+        "swift build",
+        "swift test"
+      ],
+      "log": "/Users/jan/src/ica-roadmap-public/.git/items/R2.20/runs/gate-d01d1078ad11-2.log",
+      "at": "2026-12-18T09:16Z"
     }
   ],
   "clone": "MacBook-Pro-von-Jan.local:/Users/jan/src/ica-roadmap-public"
