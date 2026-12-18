@@ -1,0 +1,24 @@
+{
+  "name": "R2.20",
+  "kind": "item",
+  "worktree": "/Users/jan/src/ica-roadmap-public-r2-20",
+  "branch": "r2-20",
+  "base": "d8a219ff0d3843916fdab0b988807fc0617e5609",
+  "started": "2026-12-18T07:57Z",
+  "reserved": {
+    "decision": [
+      96,
+      105
+    ],
+    "row": [
+      94,
+      103
+    ],
+    "question": [
+      92,
+      101
+    ]
+  },
+  "gates": [],
+  "clone": "MacBook-Pro-von-Jan.local:/Users/jan/src/ica-roadmap-public"
+}
