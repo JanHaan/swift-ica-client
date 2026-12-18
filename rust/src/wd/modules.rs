@@ -1,7 +1,7 @@
 //! WDModules.swift wire layouts. All offsets are relative to the owning block.
 use super::{packet16, word, Action, Result};
 use crate::thinwire::Display;
-use std::collections::{HashMap, HashSet};
+use std::collections::HashSet;
 
 pub(super) struct Logon {
     strings: [String; 7],
@@ -14,23 +14,7 @@ impl Logon {
         if !ica.starts_with('[') || ica.contains('\0') || ica.len() > 1024 * 1024 {
             return Err("invalid ICA file");
         }
-        let mut fields = HashMap::new();
-        let mut apps = HashSet::new();
-        let mut section = "";
-        for line in ica.split(['\r', '\n', '\x0b', '\x0c', '\u{85}', '\u{2028}', '\u{2029}']) {
-            if let Some((name, _)) = line.strip_prefix('[').and_then(|s| s.split_once(']')) {
-                section = name
-            } else if let Some((key, value)) = line.split_once('=') {
-                if section == "ApplicationServers" {
-                    apps.insert(key);
-                }
-                if apps.contains(section) {
-                    fields.insert(key, value);
-                } else {
-                    fields.entry(key).or_insert(value);
-                }
-            }
-        }
+        let fields = crate::store::ica_fields(ica);
         let get = |key| fields.get(key).copied().unwrap_or("");
         if !matches!(
             get("EncryptionLevelSession")

@@ -220,7 +220,9 @@ and the Swift picker on Mac.
 On a trusted network, build the helper as above and run
 `nix develop .#wayland -c python3 linux/direct.py --connect`.
 The same prompts now lead to a single GTK window. Type and click in the
-window. Close it to disconnect. This does not request Windows logoff.
+window once the first image arrives. Close it to disconnect. This does
+not request Windows logoff. A network EOF without a protocol close is
+reported as a failed session.
 
 The helper follows the direct ICA file. It supports raw TCP, a fresh CGP
 channel, and TLS with CGP or unauthenticated SOCKS5. TLS validates the

@@ -8,6 +8,13 @@ from linux import direct, interactive as ui
 
 
 class PickerTests(unittest.TestCase):
+    def test_no_launch_abbreviation(self):
+        with patch.object(sys, "argv", ["direct.py", "--c"]), patch("sys.stderr"), \
+                patch.object(direct, "pick") as pick, self.assertRaises(SystemExit) as error:
+            direct.main()
+        self.assertEqual(error.exception.code, 2)
+        pick.assert_not_called()
+
     def test_cli_modes(self):
         for args in ([], ["--connect"], ["--synthetic"]):
             with self.subTest(args=args), patch.object(sys, "argv", ["direct.py", *args]), \
@@ -47,15 +54,19 @@ else:
         args = (command, "s", "u", "p", lambda names: names.index("Editor"))
         self.assertEqual(direct.plan(*args), {"port": 1494})
 
-        def session(child):
+        def session(child, display):
             self.assertEqual(ui.receive(child.stdout), "ready")
             ui.send(child.stdin, {"close": True})
             self.assertEqual(ui.receive(child.stdout), "closed")
             self.assertEqual(child.wait(timeout=3), 0)
 
-        with patch.object(ui, "run", side_effect=session):
+        with patch.object(ui, "wayland", side_effect=ValueError), patch("subprocess.Popen") as launch:
+            with self.assertRaises(ValueError):
+                direct.pick(*args, connect=True)
+            launch.assert_not_called()
+        with patch.object(ui, "wayland"), patch.object(ui, "run", side_effect=session):
             direct.pick(*args, connect=True)
-        with self.assertRaises(ValueError):
+        with patch.object(ui, "wayland"), self.assertRaises(ValueError):
             direct.pick(*args[:-1], lambda names: -1, connect=True)
 
 

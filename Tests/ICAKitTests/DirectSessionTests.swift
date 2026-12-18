@@ -11,6 +11,13 @@ import Testing
     #expect(WDBuild.scancode(30, up: false) == vectors["key"])
     let (x, y) = WDBuild.normalise(x: 512, y: 384, width: 1024, height: 768)
     #expect(WDBuild.mouse([.init(x: x, y: y, state: .leftDown)]) == vectors["click"])
+    let literal = try #require(vectors["literalEnd"])
+    let bitmap = try literal.withUnsafeBufferPointer { buf throws -> TWBitmap in
+        var reader = TWReader(buf)
+        return try TWBitmapCodec.decode(format: 0x15, width: 4, height: 3, reader: &reader)
+    }
+    guard case .rgb(let pixels) = bitmap.pixels else { Issue.record("expected RGB"); return }
+    #expect(pixels == [UInt32](repeating: 0x112233, count: 12))
     let sink = ThinwireTestSink()
     let engine = ThinwireEngine()
     sink.attach(engine)

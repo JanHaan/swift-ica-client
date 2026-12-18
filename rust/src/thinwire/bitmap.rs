@@ -131,7 +131,7 @@ fn rle(r: &mut Reader, format: u8, width: usize, n: usize, out: &mut Vec<u32>) -
         let explicit = header & 64 != 0;
         let copy = header & 128 != 0;
         let left = n - out.len();
-        if lit > left || run >= left - lit {
+        if lit > left || (lit < left && run >= left - lit) {
             return Err("excessive Thinwire run");
         }
         if let Some(state) = v2.as_mut().filter(|_| explicit && lit > 0) {
@@ -152,6 +152,10 @@ fn rle(r: &mut Reader, format: u8, width: usize, n: usize, out: &mut Vec<u32>) -
                 }
                 out.push(cur);
             }
+        }
+        // Swift skips the implicit fill after literals at the bitmap boundary.
+        if out.len() == n {
+            break;
         }
         for _ in 0..=run {
             out.push(if copy { above(out, width) } else { cur });

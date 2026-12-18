@@ -120,6 +120,9 @@ class Pipes:
                 if event is None:
                     return
                 send(self.child.stdin, event)
+        except BrokenPipeError:
+            # The reader distinguishes a clean remote close from unexpected EOF.
+            return
         except (ValueError, OSError):
             self.failed.set()
 
@@ -131,7 +134,7 @@ class Pipes:
             self.failed.set()
 
 
-def run(child):
+def wayland():
     os.environ["GDK_BACKEND"] = "wayland"
     import gi
     gi.require_version("Gtk", "4.0")
@@ -142,6 +145,11 @@ def run(child):
 
     if sys.byteorder != "little" or not Gtk.init_check() or Gdk.Display.get_default() is None:
         raise ValueError
+    return cairo, GLib, Gtk
+
+
+def run(child, display):
+    cairo, GLib, Gtk = display
     loop = GLib.MainLoop()
     pipes = Pipes(child)
     inputs = Input(pipes.emit)

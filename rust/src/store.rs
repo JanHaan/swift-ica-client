@@ -191,10 +191,7 @@ pub struct DirectPlan {
     pub socks_target: Option<(String, u16)>,
 }
 
-fn direct(ica: String) -> Result<DirectPlan> {
-    if !ica.starts_with('[') || ica.contains('\0') {
-        return Err(Error::Launch);
-    }
+pub(crate) fn ica_fields(ica: &str) -> Fields<'_> {
     let mut fields = Fields::new();
     // Match ICAFile: only advertised application sections override prior keys.
     let mut applications = std::collections::HashSet::new();
@@ -215,6 +212,14 @@ fn direct(ica: String) -> Result<DirectPlan> {
             }
         }
     }
+    fields
+}
+
+fn direct(ica: String) -> Result<DirectPlan> {
+    if !ica.starts_with('[') || ica.contains('\0') {
+        return Err(Error::Launch);
+    }
+    let fields = ica_fields(&ica);
     let p = launch::plan(&fields, &Fields::new()).map_err(|_| Error::Launch)?;
     if p.route != Route::Direct || p.endpoint.host.is_empty() || p.endpoint.port == 0 {
         return Err(Error::Launch);

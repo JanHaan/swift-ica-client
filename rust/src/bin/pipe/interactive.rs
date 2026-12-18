@@ -86,7 +86,9 @@ pub fn connect(p: DirectPlan) -> io::Result<()> {
         control.set_read_timeout(Some(TICK))?;
         run(session, &mut tls, p.framing == "cgp")?;
         tls.conn.send_close_notify();
-        tls.flush()
+        // WD or local close succeeded. The peer may have already closed.
+        let _ = tls.flush();
+        Ok(())
     } else {
         control.set_read_timeout(Some(TICK))?;
         run(session, tcp, p.framing == "cgp")
@@ -118,11 +120,11 @@ fn drive(
     }
     let mut started = false;
     let mut ready = false;
-    let begin = Instant::now();
-    let mut last = begin;
+    let mut last = Instant::now();
+    let mut deadline = last + TIMEOUT;
     let mut buffer = [0; 16384];
     loop {
-        if !ready && begin.elapsed() > TIMEOUT {
+        if !ready && Instant::now() > deadline {
             return Err(TimedOut.into());
         }
         let mut actions = Vec::new();
@@ -133,10 +135,11 @@ fn drive(
         for _ in 0..64 {
             match rx.try_recv() {
                 Ok(event) if !started && event["close"] == true => return closed(&mut ui),
-                Ok(event) if started => {
+                Ok(event) if started && (ready || event["close"] == true) => {
                     actions.extend(session.input(&event).map_err(|_| InvalidInput)?)
                 }
-                Ok(_) | Err(TryRecvError::Disconnected) => return Err(Interrupted.into()),
+                Ok(_) => continue,
+                Err(TryRecvError::Disconnected) => return Err(Interrupted.into()),
                 Err(TryRecvError::Empty) => break,
             }
             if matches!(actions.last(), Some(Action::Closed)) {
@@ -183,6 +186,9 @@ fn drive(
             started = true;
         }
         for action in session.receive(payload).map_err(|_| InvalidData)? {
+            if matches!(action, Action::Ready) {
+                deadline = Instant::now() + Duration::from_secs(90);
+            }
             if emit(action, &mut wire, &channel, &mut ui, &mut ready)? {
                 return Ok(());
             }
@@ -210,12 +216,16 @@ fn emit(
         }
         Action::Ready => {
             eprintln!("WD connected, PDCRYPT1, CTXTW desktop");
-            *ready = true;
-            ui.write_all(b"{\"ready\":true}\n")?;
+            // INIT_CONNECT can precede deferred logon. Wait for actual pixels.
+            *ready = false;
         }
         Action::Frame(bytes) => {
             if bytes.len() != 1024 * 768 * 4 {
                 return Err(InvalidData.into());
+            }
+            if !*ready {
+                ui.write_all(b"{\"ready\":true}\n")?;
+                *ready = true;
             }
             ui.write_all(b"{\"frame\":3145728}\n")?;
             ui.write_all(&bytes)?;

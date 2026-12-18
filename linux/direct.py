@@ -15,6 +15,7 @@ else:
 def pick(command, site, user, password, select, *, connect):
     request = dict(site=site, user=user, password=password)
     if connect:
+        display = interactive.wayland()
         request["interactive"] = True
     with subprocess.Popen(command, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as child:
         try:
@@ -27,7 +28,7 @@ def pick(command, site, user, password, select, *, connect):
                 raise ValueError
             interactive.send(child.stdin, index)
             if connect:
-                return interactive.run(child)
+                return interactive.run(child, display)
             result = interactive.line(child.stdout, 65536)
             if child.wait(timeout=5):
                 raise ValueError
@@ -48,7 +49,7 @@ def choose(names):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Plan a direct launch and exit by default.")
+    parser = argparse.ArgumentParser(allow_abbrev=False, description="Plan a direct launch and exit by default.")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--connect", action="store_true", help="open a Wayland session")
     mode.add_argument("--synthetic", action="store_true", help="use the offline Wayland test peer")

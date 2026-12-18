@@ -212,6 +212,13 @@ mod tests {
         };
         assert_eq!(at(15), [0, 0, 255]);
         assert_eq!(at(30), [0, 0, 0]);
+        // 4x3 cached RLE bitmap at the current point (10,10).
+        let mut bitmap = vec![0xa6, 40, 1, 0x15, 0x13];
+        bitmap.extend(&vectors["literalEnd"]);
+        bitmap.extend([0xa1, 0, 0, 0]);
+        let (_, pixels) = display.receive(&bitmap).unwrap();
+        let start = (10 * 1024 + 10) * 4;
+        assert_eq!(&pixels.unwrap()[start..start + 3], &[51, 34, 17]);
         for _ in 0..5 {
             ch.feed(&[3, 11, 0, 42], &mut out).unwrap();
         }
