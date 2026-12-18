@@ -1,1 +1,2 @@
 - 2026-12-18T07:58Z started from d8a219ff0d38 in /Users/jan/src/ica-roadmap-public-r2-20
+- 2026-12-18T07:59Z Base verified. Split real direct transport, WD, Thinwire and GTK work, keeping Mac unchanged and live evidence pending.
