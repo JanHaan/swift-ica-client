@@ -122,36 +122,44 @@ class Loopback(unittest.TestCase):
                     head = exact(sock, 3)
                     return head + exact(sock, int.from_bytes(head[1:], "little"))
 
-                transmit(DETECT + bytes([0, 1, 0, 7]))
-                self.assertEqual(read_packet() if mode.endswith("cgp") else exact(sock, 6), DETECT)
-                for module in [2, 5, 4, 4, 3, 0]:
-                    self.assertEqual(read_packet()[6], module)
-                pd = bytes([12, 0, 1, 4, 0, 0, 0, 0, 11, 0, 0, 0])
-                wd = bytes([40, 0, 0, 2]) + bytes(28) + bytes([4, 0, 36, 0, 0, 0, 4, 0])
-                transmit(b"\x02" + le(12) + pd + b"\x02" + le(40) + wd)
-                self.assertEqual(read_packet(), bytes([4, 0, 0]))
-                draw = vectors["init"] + vectors["fill"]
-                body = bytes([0, 48, len(draw) + 1, 9]) + draw
-                transmit(le(len(body)) + body)
-                self.assertEqual(json.loads(child.stdout.readline()), {"ready": True})
-                self.assertEqual(json.loads(child.stdout.readline()), {"frame": 3145728})
-                pixels = child.stdout.read(3145728)
-                offset = 4 * (15 * 1024 + 15)
-                self.assertEqual(pixels[offset:offset+3], b"\x00\x00\xff")
-                send({"key": 30, "down": True})
-                for opcode in (58, 6, 10):
-                    if mode.endswith("cgp"):
-                        packet = read_packet()
-                    else:
-                        size = exact(sock, 2)
-                        packet = size + exact(sock, int.from_bytes(size, "little"))
-                    self.assertEqual(packet[3], opcode)
-                self.assertEqual(packet[3:], vectors["key"])
-                # An in-band reset must clear readiness even without another INIT.
-                transmit(bytes([4, 0, 0, 5, 1, 0]))
-                self.assertEqual(json.loads(child.stdout.readline()), {"reset": True})
-                self.assertEqual(read_packet() if mode.endswith("cgp") else exact(sock, 6),
-                                 bytes([4, 0, 0, 5, 1, 2]))
+                for generation in range(2 if mode == "tcp" else 1):
+                    transmit((DETECT if generation == 0 else b"") + bytes([0, 1, 0, 7]))
+                    if generation == 0:
+                        self.assertEqual(read_packet() if mode.endswith("cgp") else exact(sock, 6), DETECT)
+                    for module in [2, 5, 4, 4, 3, 0]:
+                        self.assertEqual(read_packet()[6], module)
+                    pd = bytes([12, 0, 1, 4, 0, 0, 0, 0, 11, 0, 0, 0])
+                    wd = bytes([40, 0, 0, 2]) + bytes(28) + bytes([4, 0, 36, 0, 0, 0, 4, 0])
+                    transmit(b"\x02" + le(12) + pd + b"\x02" + le(40) + wd)
+                    self.assertEqual(read_packet(), bytes([4, 0, 0]))
+                    draw = vectors["init"] + vectors["fill"]
+                    body = bytes([0, 48, len(draw) + 1, 9]) + draw
+                    transmit(le(len(body)) + body)
+                    self.assertEqual(json.loads(child.stdout.readline()), {"ready": True})
+                    self.assertEqual(json.loads(child.stdout.readline()), {"frame": 3145728})
+                    pixels = child.stdout.read(3145728)
+                    offset = 4 * (15 * 1024 + 15)
+                    self.assertEqual(pixels[offset:offset+3], b"\x00\x00\xff")
+                    if generation:
+                        # Simulate a delayed key from before the reset. It must not
+                        # be delivered to the newly negotiated desktop.
+                        send({"key": 31, "down": True, "generation": 0})
+                    send({"key": 30, "down": True, "generation": generation})
+                    for opcode in (58, 6, 10):
+                        if mode.endswith("cgp"):
+                            packet = read_packet()
+                        else:
+                            size = exact(sock, 2)
+                            packet = size + exact(sock, int.from_bytes(size, "little"))
+                        self.assertEqual(packet[3], opcode)
+                    self.assertEqual(packet[3:], vectors["key"])
+                    if generation:
+                        break
+                    # An in-band reset must clear readiness even without another INIT.
+                    transmit(bytes([4, 0, 0, 5, 1, 0]))
+                    self.assertEqual(json.loads(child.stdout.readline()), {"reset": True})
+                    self.assertEqual(read_packet() if mode.endswith("cgp") else exact(sock, 6),
+                                     bytes([4, 0, 0, 5, 1, 2]))
                 send({"close": True})
                 if mode.endswith("cgp"):
                     self.assertEqual(exact(sock, 5), bytes([4, 3, 0, 0, 0]))

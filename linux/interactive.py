@@ -94,7 +94,8 @@ class Pipes:
         self.events = queue.Queue(maxsize=256)
         self.lock = threading.Lock()
         self.frame = None
-        self.ready = self.closed = self.reset = False
+        self.ready = self.closed = False
+        self.generation = 0
         self.failed = threading.Event()
         self.stop = threading.Event()
 
@@ -107,7 +108,7 @@ class Pipes:
                         self.closed = True
                         return
                     if message == "reset":
-                        self.reset = True
+                        self.generation += 1
                         self.ready = False
                         self.frame = None
                     elif message == "ready":
@@ -156,7 +157,8 @@ def run(child, display):
     cairo, GLib, Gtk = display
     loop = GLib.MainLoop()
     pipes = Pipes(child)
-    inputs = Input(pipes.emit)
+    generation = 0
+    inputs = Input(lambda event: pipes.emit(dict(event, generation=generation)))
     window = Gtk.Window(title="ICAViewer — Connecting")
     window.set_default_size(WIDTH, HEIGHT)
     canvas = Gtk.DrawingArea()
@@ -181,22 +183,23 @@ def run(child, display):
         return True
 
     def tick():
-        nonlocal surface
+        nonlocal surface, generation
         with pipes.lock:
             ready, closed = pipes.ready, pipes.closed
             frame, pipes.frame = pipes.frame, None
-            reset, pipes.reset = pipes.reset, False
+            current = pipes.generation
         if closed or pipes.failed.is_set() or (deadline and time.monotonic() >= deadline):
             loop.quit()
         elif deadline is None:
-            if reset:
+            if current != generation:
+                generation = current
                 inputs.ready = False
                 inputs.keys.clear()
                 inputs.buttons = 0
                 surface = None
                 canvas.queue_draw()
                 window.set_title("ICAViewer — Connecting")
-            if ready and not inputs.ready:
+            if ready and frame is not None and not inputs.ready:
                 inputs.ready = True
                 window.set_title("ICAViewer")
                 print("READY", flush=True)

@@ -136,6 +136,9 @@ fn drive(
     }
     let mut started = false;
     let mut ready = false;
+    // The local pipe preserves ordering in each direction, but old input can
+    // still be in flight when a new desktop becomes ready.
+    let mut generation = 0u64;
     let mut last = Instant::now();
     let mut deadline = last + TIMEOUT;
     let mut buffer = [0; 16384];
@@ -151,7 +154,12 @@ fn drive(
         for _ in 0..64 {
             match rx.try_recv() {
                 Ok(event) if !started && event["close"] == true => return closed(&mut ui),
-                Ok(event) if started && (ready || event["close"] == true) => {
+                Ok(event)
+                    if started
+                        && (event["close"] == true
+                            || (ready
+                                && event["generation"].as_u64().unwrap_or(0) == generation)) =>
+                {
                     actions.extend(session.input(&event).map_err(|_| InvalidInput)?)
                 }
                 Ok(_) => continue,
@@ -203,6 +211,7 @@ fn drive(
         }
         for action in session.receive(payload).map_err(|_| InvalidData)? {
             if matches!(action, Action::Reset) {
+                generation += 1;
                 deadline = Instant::now() + TIMEOUT;
             }
             if matches!(action, Action::Ready) {

@@ -86,7 +86,8 @@ class PipeTests(unittest.TestCase):
                          + b'{"reset":true}\n{"closed":true}\n')
         pipes = ui.Pipes(type("Child", (), {"stdout": stream})())
         pipes.read()
-        self.assertTrue(pipes.reset and pipes.closed)
+        self.assertEqual(pipes.generation, 1)
+        self.assertTrue(pipes.closed)
         self.assertFalse(pipes.ready)
         self.assertIsNone(pipes.frame)
 
